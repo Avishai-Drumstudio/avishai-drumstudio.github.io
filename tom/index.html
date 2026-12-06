@@ -136,6 +136,7 @@ button{font:inherit;color:inherit}
 .dl{max-height:52vh;overflow:auto}.dr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e6eaf2;font-size:15px}.dr:last-child{border:0}.dr i{font-style:normal;width:24px;text-align:center}.dr span{color:#6b7690;flex:none;width:72px}.dr b{flex:1}
 .wzb{display:flex;align-items:center;justify-content:center;text-decoration:none;background:linear-gradient(180deg,#5cd6ff,#1fa8e0);color:#062a52}
 .msgs p.wait{opacity:.5}.qb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.qb button{height:38px;padding:0 12px;border-radius:19px;border:2px solid #0bbfa3;background:#fff;color:#0a7f6c;font:700 14px Rubik;cursor:pointer}
+.sheet{padding-top:20px}.sx{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:0;background:#e9edf4;color:#14213a;font:900 20px Rubik;cursor:pointer;z-index:2}
 .note{font-size:12px;opacity:.7;text-align:center}
 </style>
 <main class="wrap" id="home">
@@ -342,7 +343,7 @@ room.addEventListener('click',e=>{const b=e.target.closest('button,.chk,.tap');i
 setInterval(()=>{const c=$('#cd');if(!c)return;const[hh,mm]=c.dataset.t.split(':'),t=new Date();t.setHours(+hh,+mm,0,0);const m=Math.round((t-new Date())/6e4);c.textContent=m>0?Math.floor(m/60)+':'+String(m%60).padStart(2,'0'):'יוצאים! 🚗'},1000);
 /* ---- גיליון תחתון ---- */
 const sheet=$('#sheet');
-function openSheet(html){$('#sb').innerHTML=html;sheet.classList.add('on')}
+function openSheet(html){$('#sb').innerHTML='<button class="sx" aria-label="סגור">✕</button>'+html;sheet.classList.add('on');$('#sb .sx').onclick=closeSheet}
 function closeSheet(){sheet.classList.remove('on')}
 function openDet(d,col){if(!d)return;openSheet(`<div class="dh" style="--c:${col}"><h2>${esc(d.t)}</h2><small>${esc(d.s||'')}</small></div><div class="dl">${d.rows.map(r=>`<div class="dr"><i>${r[0]}</i><span>${esc(r[1])}</span><b>${esc(r[2])}</b></div>`).join('')||'<div class="dr"><span>אין פרטים</span></div>'}</div>${d.acts.length?`<div class="acts">${d.acts.map(a=>a[1].url?`<a class="btn wzb" href="${esc(a[1].url)}" target="_blank" rel="noopener">${a[0]}</a>`:`<button class="btn" data-chat="${esc(a[1].chat)}">${a[0]}</button>`).join('')}</div>`:''}`)}
 function openChat(pre,send){openChatScreen();if(pre){if(send)chatSend(pre);else{$('#cin').value=pre;$('#cin').focus()}}}

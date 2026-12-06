@@ -233,7 +233,7 @@ button{font:inherit;color:inherit}
 .bb a{color:#0a6fd6}
 .bk{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%;margin:-2px 0 4px}
 .bk button{min-height:40px;padding:6px 14px;border-radius:20px;border:2px solid #0bbfa3;background:#0f2a50;color:#fff;font:700 15px Rubik;cursor:pointer}
-.bk button:active{transform:scale(.95)}.bk.used button{opacity:.4;pointer-events:none}
+.bk button:active{transform:scale(.95)}.bk.used button{opacity:.35;pointer-events:none}.bk.used button.pick{opacity:1;background:#0bbfa3;color:#032b24}
 .bk a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:20px;background:#33ccff;color:#062a52;font:700 15px Rubik;text-decoration:none}
 .dayc{align-self:center;font-size:12px;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:10px;margin:6px 0}
 .typing{align-self:flex-start;background:#fff;color:#14213a;border-radius:14px;padding:10px 14px}.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#9aa3b5;animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
@@ -368,6 +368,7 @@ file.onchange=()=>{const f=file.files[0];if(!f)return;const img=new Image();img.
 function showPh(){const f=store.get('ph-fam');if(f){$('#famPh').style.backgroundImage=`linear-gradient(0deg,rgba(0,0,0,.55),transparent 60%),url(${f})`;$('[data-photo]').textContent='📷 החלף'}}showPh();
 
 /* ---- צ'אט עם תום (כמו וואטסאפ) ---- */
+let USED={};try{USED=JSON.parse(store.get('used')||'{}')}catch(e){}
 let FEED=[];try{FEED=JSON.parse(store.get('feed')||'[]')}catch(e){}
 const lastId=()=>{for(let i=FEED.length-1;i>=0;i--)if(!FEED[i].local)return FEED[i].id;return''};
 const chat=$('#chat'),cl=$('#cl');let chatOpen=false,waiting=0;
@@ -376,7 +377,7 @@ const hm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+'
 const dayLbl=ms=>{const d=new Date(ms),t=new Date();const k=x=>x.toDateString();if(k(d)===k(t))return'היום';t.setDate(t.getDate()-1);if(k(d)===k(t))return'אתמול';return d.getDate()+'/'+(d.getMonth()+1)};
 function drawFeed(){let h='',pd='';FEED.slice(-150).forEach((m,i,arr)=>{const dl=dayLbl(m.at);if(dl!==pd){h+=`<div class="dayc">${dl}</div>`;pd=dl}
  h+=`<div class="bb ${m.from==='me'?'m':'t'}">${linkify(m.text)}<time>${hm(m.at)}</time></div>`;
- if(m.from!=='me'&&m.buttons&&m.buttons.length){const used=arr.slice(i+1).some(x=>x.from==='me');h+=`<div class="bk${used?' used':''}">`+[].concat(...m.buttons).map(b=>/^https?:/.test(b[1])?`<a href="${esc(b[1])}" target="_blank" rel="noopener">${esc(b[0])}</a>`:`<button data-cb="${esc(b[1])}">${esc(b[0])}</button>`).join('')+'</div>'}});
+ if(m.from!=='me'&&m.buttons&&m.buttons.length)m.buttons.forEach((row,ri)=>{const mid=m.id+':'+ri,ch=USED[mid];h+=`<div class="bk${ch!=null?' used':''}" data-mid="${esc(mid)}">`+row.map(b=>/^https?:/.test(b[1])?`<a href="${esc(b[1])}" target="_blank" rel="noopener">${esc(b[0])}</a>`:`<button data-cb="${esc(b[1])}"${ch===b[1]?' class="pick"':''}>${ch===b[1]?'✓ ':''}${esc(b[0])}</button>`).join('')+'</div>'})});
  if(waiting)h+='<div class="typing"><i></i><i></i><i></i></div>';
  cl.innerHTML=h;cl.scrollTop=1e9}
 function merge(items){if(!items||!items.length)return false;const have=new Set(FEED.map(x=>x.id));let n=0;if(items.some(x=>x.from==='me'))FEED=FEED.filter(x=>!x.local);items.forEach(x=>{if(!have.has(x.id)){FEED.push(x);n++}});FEED.sort((a,b)=>a.id<b.id?-1:1);FEED=FEED.slice(-300);store.set('feed',JSON.stringify(FEED.filter(x=>!x.local)));return n>0}
@@ -396,7 +397,7 @@ const cin=$('#cin');
 cin.addEventListener('input',()=>{cin.style.height='auto';cin.style.height=Math.min(cin.scrollHeight,120)+'px';const has=!!cin.value.trim();$('#csnd').hidden=!has;$('#cmic').hidden=has});
 $('#csnd').onclick=()=>{const t=cin.value;cin.value='';cin.dispatchEvent(new Event('input'));chatSend(t)};
 cin.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('#csnd').click()}});
-cl.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;b.parentNode.classList.add('used');burst(e.clientX,e.clientY,30);localMsg('👆 '+b.textContent);
+cl.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;USED[b.parentNode.dataset.mid]=b.dataset.cb;store.set('used',JSON.stringify(USED));b.parentNode.classList.add('used');burst(e.clientX,e.clientY,30);localMsg('👆 '+b.textContent);
  api({a:'cb',data:b.dataset.cb,label:b.textContent,since:lastId()},r=>{settle();merge(r.items);waiting=0;drawFeed();markSeen();setTimeout(load,1000)},()=>{waiting=0;drawFeed()})});
 // מחכה לתשובה אחרי הקלטה/תמונה
 function awaitReply(){let n=0;const t=setInterval(()=>{n++;pull(()=>{if(!waiting||n>40){clearInterval(t);if(n>40){waiting=0;drawFeed()}}})},2500)}

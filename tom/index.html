@@ -137,6 +137,7 @@ button{font:inherit;color:inherit}
 .wzb{display:flex;align-items:center;justify-content:center;text-decoration:none;background:linear-gradient(180deg,#5cd6ff,#1fa8e0);color:#062a52}
 .msgs p.wait{opacity:.5}.qb{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.qb button{height:38px;padding:0 12px;border-radius:19px;border:2px solid #0bbfa3;background:#fff;color:#0a7f6c;font:700 14px Rubik;cursor:pointer}
 .sheet{padding-top:20px}.sx{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:0;background:#e9edf4;color:#14213a;font:900 20px Rubik;cursor:pointer;z-index:2}
+.subr{background:#ffe3e6;border-radius:10px;padding:8px 10px!important;margin:4px 0;border:2px solid #e8263b!important}.subr b{color:#c4122a}
 .note{font-size:12px;opacity:.7;text-align:center}
 </style>
 <main class="wrap" id="home">
@@ -283,10 +284,10 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 function win(t,e){burst(e?e.clientX:innerWidth/2,e?e.clientY:innerHeight/2);toast(t);try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}}
 /* ---- פרטים ---- */
 const DET={};let detN=0;
-const row=(a,b,d)=>{const k='d'+(detN++);DET[k]=d;return `<div class="ln tap" data-d="${k}"><span>${esc(a)}</span><b>${esc(b)}<em>‹</em></b></div>`};
+const row=(a,b,d,cls)=>{const k='d'+(detN++);DET[k]=d;return `<div class="ln tap${cls?' '+cls:''}" data-d="${k}"><span>${esc(a)}</span><b>${esc(b)}<em>‹</em></b></div>`};
 const gigTitle=x=>x.type+(x.client?' · '+x.client:x.place?' · '+x.place:'');
-function gigDet(x){return {t:gigTitle(x),s:x.day+' '+dm(x.date),rows:[['📅','תאריך',x.day+' '+dm(x.date)],['🎵','סוג',x.type],['👤','לקוח',x.client],['🏛','מקום',x.place],['📍','כתובת',x.address],['🎤','הפקה',x.production],['⏰','בלאנס',x.balance],['▶️','התחלה',x.start],['🚗','תוכנית',x.plan],['💰','מחיר',x.price],['💳','תשלום',x.pay||(x.fixed?'':'עוד לא')],['🔁','מחליף',x.sub],['📝','הערות',x.notes]].filter(r=>r[2]),acts:[x.waze?['🚗 נווט בוויז',{url:x.waze}]:null,['💬 שאל את תום',{chat:'מה המצב עם '+gigTitle(x)+' ב-'+dm(x.date)+'? יש שעת בלאנס וכל הפרטים?'}]].filter(Boolean)}}
-const gigRow=x=>row(x.day,gigTitle(x),gigDet(x));
+function gigDet(x){return {t:gigTitle(x),s:x.day+' '+dm(x.date),rows:[['📅','תאריך',x.day+' '+dm(x.date)],['🎵','סוג',x.type],['👤','לקוח',x.client],['🏛','מקום',x.place],['📍','כתובת',x.address],['🎤','הפקה',x.production],['⏰','בלאנס',x.balance],['▶️','התחלה',x.start],['🚗','תוכנית',x.plan],['💰','מחיר',x.price],['💳','תשלום',x.pay||(x.fixed?'':'עוד לא')],['🔁','מחליף',x.sub?'⚠️ '+x.sub+' מחליף אותך':''],['📝','הערות',x.notes]].filter(r=>r[2]),acts:[x.waze?['🚗 נווט בוויז',{url:x.waze}]:null,['💬 שאל את תום',{chat:'מה המצב עם '+gigTitle(x)+' ב-'+dm(x.date)+'? יש שעת בלאנס וכל הפרטים?'}]].filter(Boolean)}}
+const gigRow=x=>x.sub?row(x.day,'🔁 '+gigTitle(x)+' · מחליף: '+x.sub,gigDet(x),'subr'):row(x.day,gigTitle(x),gigDet(x));
 function oweRow(o){return row(o.client+' · '+dm(o.date),ils(o.amount),{t:o.client,s:'חייב '+ils(o.amount),rows:[['🎵','אירוע',o.type],['🏛','מקום',o.place],['📅','תאריך',dm(o.date)],['⏳','עבר',o.late+' ימים']].filter(r=>r[2]),acts:[['💌 תזכורת חמה',{chat:'נסח תזכורת תשלום חמה ל'+o.client+' על '+o.type+' מ-'+dm(o.date)+' ('+ils(o.amount)+') ושלח לי לאישור'}],['✅ שולם',{chat:o.client+' שילם על '+o.type+' מ-'+dm(o.date)}]]})}
 const tip=(t,chat,ok='כן')=>`<div class="pane tip"><h3>💡 תום מציע</h3>${esc(t)}<div class="acts"><button class="btn" data-chat="${esc(chat)}">${ok}</button><button class="btn no" data-no>לא</button></div></div>`;
 const empty=t=>`<div class="ln"><span style="opacity:.6">${t}</span></div>`;

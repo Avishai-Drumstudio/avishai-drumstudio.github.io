@@ -238,9 +238,9 @@ button{font:inherit;color:inherit}
 .dayc{align-self:center;font-size:12px;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:10px;margin:6px 0}
 .typing{align-self:flex-start;background:#fff;color:#14213a;border-radius:14px;padding:10px 14px}.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#9aa3b5;animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes ty{50%{transform:translateY(-5px)}}
-.cbar{display:flex;align-items:flex-end;gap:8px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#0f2140}
+.cbar{display:flex;align-items:flex-end;gap:6px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#0f2140}
 .cbar textarea{flex:1;max-height:120px;min-height:44px;border-radius:22px;border:0;padding:11px 16px;font:16px Rubik;resize:none;color:#14213a;background:#fff}
-.cbtn{width:46px;height:46px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;font-size:20px;background:#1d3a6b;color:#fff;cursor:pointer}
+.cbtn{width:42px;height:42px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;font-size:20px;background:#1d3a6b;color:#fff;cursor:pointer}
 .cbtn.mic,.cbtn.snd{background:linear-gradient(180deg,#34e3c2,#0aa58c)}
 [hidden]{display:none!important}
 .recb{position:fixed;left:10px;right:10px;bottom:max(70px,calc(env(safe-area-inset-bottom) + 64px));z-index:75;display:flex;align-items:center;gap:10px;background:#fff;color:#14213a;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer}
@@ -252,7 +252,7 @@ button{font:inherit;color:inherit}
 <section class="chat" id="chat" aria-label="שיחה עם תום">
  <header class="ch"><button class="back" id="cback" aria-label="חזרה">›</button><div class="cav">ת</div><div class="cn"><b>תום</b><small id="cst">מחובר</small></div></header>
  <div class="cl" id="cl"></div>
- <div class="cbar"><label class="cbtn" title="צלם קבלה"><input type="file" accept="image/*" capture="environment" id="cpic" hidden>📷</label><textarea id="cin" rows="1" placeholder="הודעה לתום"></textarea><button class="cbtn mic" id="cmic" aria-label="הקלטה">🎤</button><button class="cbtn snd" id="csnd" aria-label="שלח" hidden>➤</button></div>
+ <div class="cbar"><label class="cbtn" title="קובץ"><input type="file" id="cfile" hidden>📎</label><label class="cbtn" title="צלם קבלה"><input type="file" accept="image/*" capture="environment" id="cpic" hidden>📷</label><textarea id="cin" rows="1" placeholder="הודעה לתום"></textarea><button class="cbtn mic" id="cmic" aria-label="הקלטה">🎤</button><button class="cbtn snd" id="csnd" aria-label="שלח" hidden>➤</button></div>
 </section>
 <div class="recb" id="recbar" hidden><span class="dot"></span><span id="rect">0:00</span><b>מקליט… לחץ לשליחה</b><button id="recx">ביטול</button></div>
 <div class="toast" id="toast"></div><canvas id="fx"></canvas>
@@ -411,6 +411,10 @@ $('#recbar').onclick=e=>{if(!rec)return;if(e.target.id==='recx')rec._x=1;rec.sto
 /* תמונה / קבלה */
 function sendPhoto(f,cap){const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,1600/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
  const u=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(img.src);localMsg('📷 '+(cap||'תמונה'));post({a:'photo',mime:'image/jpeg',b64:u.split(',')[1],caption:cap||''}).then(awaitReply,awaitReply)};img.src=URL.createObjectURL(f)}
+$('#cfile').onchange=()=>{const f=$('#cfile').files[0];$('#cfile').value='';if(!f)return;
+ if(/^image\//.test(f.type)){sendPhoto(f,cin.value.trim());cin.value='';return}
+ if(f.size>15e6){toast('⚠️ הקובץ גדול מדי (עד 15MB)');return}
+ const fr=new FileReader();fr.onload=()=>{localMsg('📎 '+f.name);post({a:'file',name:f.name,mime:f.type,b64:fr.result.split(',')[1],caption:cin.value.trim()}).then(awaitReply,awaitReply);cin.value=''};fr.readAsDataURL(f)};
 $('#cpic').onchange=()=>{const f=$('#cpic').files[0];if(!f)return;sendPhoto(f,cin.value.trim());cin.value='';$('#cpic').value=''};
 document.addEventListener('change',e=>{if(e.target.id!=='xpic')return;const f=e.target.files[0];if(!f)return;closeSheet();openChatScreen();sendPhoto(f,'קבלה')});
 /* התראות + התקנה */

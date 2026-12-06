@@ -219,25 +219,32 @@ button{font:inherit;color:inherit}
 <section class="room" id="room" aria-modal="true" role="dialog"><div class="rh"><button class="back" id="back" aria-label="חזרה">›</button><h1 id="rt"></h1></div><div class="rb" id="rb"></div></section>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true"><div id="sb"></div></section>
 <style>
-.chat{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#0b1a33 radial-gradient(90% 40% at 50% 0,#1d3a6b,transparent);transform:translateX(-100%);transition:transform .35s cubic-bezier(.2,1,.3,1)}
+.chat{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.05%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%2234%22%20rx%3D%2216%22%20ry%3D%226%22/%3E%3Cpath%20d%3D%22M14%2034v12c0%203%207%206%2016%206s16-3%2016-6V34%22/%3E%3Cpath%20d%3D%22M58%2018l20%2022M64%2014l18%2026%22/%3E%3Cpath%20d%3D%22M110%2030v-18l14-4v18%22/%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2230%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%2226%22%20r%3D%225%22/%3E%3Cpath%20d%3D%22M20%20110l14-14M26%20116l14-14%22/%3E%3Cellipse%20cx%3D%2296%22%20cy%3D%22104%22%20rx%3D%2224%22%20ry%3D%225%22/%3E%3Cpath%20d%3D%22M96%2099v-6%22/%3E%3Cpath%20d%3D%22M134%20120v-16%22/%3E%3Ccircle%20cx%3D%22130%22%20cy%3D%22120%22%20r%3D%225%22/%3E%3Cpath%20d%3D%22M60%20140a10%2010%200%200%201%2020%200%22/%3E%3C/g%3E%3C/svg%3E") repeat,radial-gradient(90% 40% at 50% 0,#1d3a6b,transparent),#0b1a33;transform:translateX(-100%);transition:transform .35s cubic-bezier(.2,1,.3,1)}
 .chat.on{transform:none}
 .ch{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,#0fd8b6,#0a8f9e);box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.ch .back{color:#0a8f9e}.cav{width:42px;height:42px;border-radius:50%;background:#fff;color:#0a8f9e;display:grid;place-items:center;font:900 22px Rubik}
+.ch .back{color:#0a8f9e}.cav{position:relative;width:46px;height:46px;border-radius:50%;background:linear-gradient(160deg,#0a6f86,#073b4c);display:grid;place-items:center;box-shadow:0 0 0 3px rgba(255,255,255,.6)}.cav svg{width:36px;height:36px}.cav .on{position:absolute;bottom:0;inset-inline-end:0;width:12px;height:12px;border-radius:50%;background:#4fe07f;border:2px solid #0fd8b6}
+.cav .eye{animation:blinkeye 4s infinite;transform-origin:center;transform-box:fill-box}@keyframes blinkeye{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.chat.busy .cav{animation:bob 1s ease-in-out infinite}
 .cn b{display:block;font:900 19px Rubik}.cn small{font-size:13px;opacity:.9}
 .cl{flex:1;overflow:auto;padding:12px 10px;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch}
 .bb{max-width:84%;min-width:64px;padding:8px 12px 18px;border-radius:14px;font-size:16px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.25);animation:bin .25s ease-out}
 @keyframes bin{from{opacity:0;transform:translateY(8px) scale(.97)}}
 .bb.t{align-self:flex-start;background:#fff;color:#14213a;border-start-start-radius:4px}
-.bb.m{align-self:flex-end;background:#0bbfa3;color:#032b24;border-start-end-radius:4px}
+.bb.m{align-self:flex-end;background:linear-gradient(160deg,#34e3c2,#0aa58c);color:#032b24;border-start-end-radius:4px}
+.bb.t::before,.bb.m::before{content:"";position:absolute;top:0;width:10px;height:12px}.bb.t::before{inset-inline-start:-6px;background:#fff;clip-path:polygon(100% 0,0 0,100% 100%)}.bb.m::before{inset-inline-end:-6px;background:#34e3c2;clip-path:polygon(0 0,100% 0,0 100%)}
+.bb.ok{border-inline-start:5px solid #14a04b}.bb.err{border-inline-start:5px solid #e8263b}
 .bb time{position:absolute;bottom:3px;inset-inline-end:10px;font-size:11px;opacity:.55}
 .bb a{color:#0a6fd6}
 .bk{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%;margin:-2px 0 4px}
-.bk button{min-height:40px;padding:6px 14px;border-radius:20px;border:2px solid #0bbfa3;background:#0f2a50;color:#fff;font:700 15px Rubik;cursor:pointer}
+.bk button{min-height:44px;padding:6px 18px;border-radius:22px;border:2px solid #0bbfa3;background:#0f2a50;color:#fff;font:700 15px Rubik;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.bk button.yes{background:linear-gradient(180deg,#4fe07f,#14a04b);border-color:transparent;color:#03270f;font-weight:900}.bk button.nope{border-color:#ff8a9a;color:#ffd0d6}
 .bk button:active{transform:scale(.95)}.bk.used button{opacity:.35;pointer-events:none}.bk.used button.pick{opacity:1;background:#0bbfa3;color:#032b24}
 .bk a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:20px;background:#33ccff;color:#062a52;font:700 15px Rubik;text-decoration:none}
 .dayc{align-self:center;font-size:12px;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:10px;margin:6px 0}
-.typing{align-self:flex-start;background:#fff;color:#14213a;border-radius:14px;padding:10px 14px}.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#9aa3b5;animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.typing{align-self:flex-start;display:flex;align-items:center;gap:6px;background:#fff;color:#14213a;border-radius:14px;padding:8px 14px}.typing svg{width:26px;height:26px;animation:bob 1s ease-in-out infinite}.typing b{font:500 13px Rubik;color:#6b7690}.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#9aa3b5;animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes ty{50%{transform:translateY(-5px)}}
+.sug{display:flex;gap:8px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}.sug::-webkit-scrollbar{display:none}.sug button{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 14px Rubik;cursor:pointer;backdrop-filter:blur(6px)}.sug.hide{display:none}
+.hello{margin:auto;text-align:center;padding:20px}.hello svg{width:110px;height:110px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}.hello b{display:block;font:900 22px Rubik;margin-top:10px}.hello small{opacity:.75}
 .cbar{display:flex;align-items:flex-end;gap:6px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#0f2140}
 .cbar textarea{flex:1;max-height:120px;min-height:44px;border-radius:22px;border:0;padding:11px 16px;font:16px Rubik;resize:none;color:#14213a;background:#fff}
 .cbtn{width:42px;height:42px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;font-size:20px;background:#1d3a6b;color:#fff;cursor:pointer}
@@ -250,8 +257,9 @@ button{font:inherit;color:inherit}
 .nbar span{flex:1}
 </style>
 <section class="chat" id="chat" aria-label="שיחה עם תום">
- <header class="ch"><button class="back" id="cback" aria-label="חזרה">›</button><div class="cav">ת</div><div class="cn"><b>תום</b><small id="cst">מחובר</small></div></header>
+ <header class="ch"><button class="back" id="cback" aria-label="חזרה">›</button><div class="cav"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="14" y="18" width="52" height="44" rx="16" fill="#fff"/><rect x="20" y="26" width="40" height="26" rx="10" fill="#073b4c"/><circle class="eye" cx="31" cy="39" r="5" fill="#21f3cf"/><circle class="eye" cx="49" cy="39" r="5" fill="#21f3cf"/><rect x="37" y="6" width="6" height="12" fill="#fff"/><circle cx="40" cy="6" r="5" fill="#ffd23f"/><rect x="6" y="32" width="8" height="16" rx="4" fill="#fff"/><rect x="66" y="32" width="8" height="16" rx="4" fill="#fff"/></svg><i class="on"></i></div><div class="cn"><b>תום</b><small id="cst">מחובר · העוזר שלך</small></div></header>
  <div class="cl" id="cl"></div>
+ <div class="sug" id="sug"><button>📅 מה יש לי היום?</button><button>💰 מי חייב לי?</button><button>🗓️ מה מחר?</button><button>✅ המשימות שלי</button><button>📊 איך התקציב?</button></div>
  <div class="cbar"><label class="cbtn" title="קובץ"><input type="file" id="cfile" hidden>📎</label><label class="cbtn" title="צלם קבלה"><input type="file" accept="image/*" capture="environment" id="cpic" hidden>📷</label><textarea id="cin" rows="1" placeholder="הודעה לתום"></textarea><button class="cbtn mic" id="cmic" aria-label="הקלטה">🎤</button><button class="cbtn snd" id="csnd" aria-label="שלח" hidden>➤</button></div>
 </section>
 <div class="recb" id="recbar" hidden><span class="dot"></span><span id="rect">0:00</span><b>מקליט… לחץ לשליחה</b><button id="recx">ביטול</button></div>
@@ -376,9 +384,11 @@ const linkify=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_b
 const hm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const dayLbl=ms=>{const d=new Date(ms),t=new Date();const k=x=>x.toDateString();if(k(d)===k(t))return'היום';t.setDate(t.getDate()-1);if(k(d)===k(t))return'אתמול';return d.getDate()+'/'+(d.getMonth()+1)};
 function drawFeed(){let h='',pd='';FEED.slice(-150).forEach((m,i,arr)=>{const dl=dayLbl(m.at);if(dl!==pd){h+=`<div class="dayc">${dl}</div>`;pd=dl}
- h+=`<div class="bb ${m.from==='me'?'m':'t'}">${linkify(m.text)}<time>${hm(m.at)}</time></div>`;
- if(m.from!=='me'&&m.buttons&&m.buttons.length)m.buttons.forEach((row,ri)=>{const mid=m.id+':'+ri,ch=USED[mid];h+=`<div class="bk${ch!=null?' used':''}" data-mid="${esc(mid)}">`+row.map(b=>/^https?:/.test(b[1])?`<a href="${esc(b[1])}" target="_blank" rel="noopener">${esc(b[0])}</a>`:`<button data-cb="${esc(b[1])}"${ch===b[1]?' class="pick"':''}>${ch===b[1]?'✓ ':''}${esc(b[0])}</button>`).join('')+'</div>'})});
- if(waiting)h+='<div class="typing"><i></i><i></i><i></i></div>';
+ const st=m.from!=='me'?(/^(✅|✓ בוצע|✓)/.test(m.text)?' ok':/^(❌|⚠️)/.test(m.text)?' err':''):'';h+=`<div class="bb ${m.from==='me'?'m':'t'}${st}">${linkify(m.text)}<time>${hm(m.at)}</time></div>`;
+ if(m.from!=='me'&&m.buttons&&m.buttons.length)m.buttons.forEach((row,ri)=>{const mid=m.id+':'+ri,ch=USED[mid];h+=`<div class="bk${ch!=null?' used':''}" data-mid="${esc(mid)}">`+row.map(b=>/^https?:/.test(b[1])?`<a href="${esc(b[1])}" target="_blank" rel="noopener">${esc(b[0])}</a>`:`<button data-cb="${esc(b[1])}" class="${ch===b[1]?'pick ':''}${/^ok:/.test(b[1])?'yes':/^no:/.test(b[1])?'nope':''}">${ch===b[1]?'✓ ':''}${esc(b[0])}</button>`).join('')+'</div>'})});
+ if(waiting)h+='<div class="typing"><svg viewBox=\"0 0 80 80\" aria-hidden=\"true\"><rect x=\"14\" y=\"18\" width=\"52\" height=\"44\" rx=\"16\" fill=\"#fff\"/><rect x=\"20\" y=\"26\" width=\"40\" height=\"26\" rx=\"10\" fill=\"#073b4c\"/><circle class=\"eye\" cx=\"31\" cy=\"39\" r=\"5\" fill=\"#21f3cf\"/><circle class=\"eye\" cx=\"49\" cy=\"39\" r=\"5\" fill=\"#21f3cf\"/><rect x=\"37\" y=\"6\" width=\"6\" height=\"12\" fill=\"#fff\"/><circle cx=\"40\" cy=\"6\" r=\"5\" fill=\"#ffd23f\"/><rect x=\"6\" y=\"32\" width=\"8\" height=\"16\" rx=\"4\" fill=\"#fff\"/><rect x=\"66\" y=\"32\" width=\"8\" height=\"16\" rx=\"4\" fill=\"#fff\"/></svg><b>תום חושב</b><i></i><i></i><i></i></div>';
+ if(!FEED.length&&!waiting)h='<div class="hello"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="14" y="18" width="52" height="44" rx="16" fill="#fff"/><rect x="20" y="26" width="40" height="26" rx="10" fill="#073b4c"/><circle class="eye" cx="31" cy="39" r="5" fill="#21f3cf"/><circle class="eye" cx="49" cy="39" r="5" fill="#21f3cf"/><rect x="37" y="6" width="6" height="12" fill="#fff"/><circle cx="40" cy="6" r="5" fill="#ffd23f"/><rect x="6" y="32" width="8" height="16" rx="4" fill="#fff"/><rect x="66" y="32" width="8" height="16" rx="4" fill="#fff"/></svg><b>היי אבישי! 👋</b><small>מה צריך? אפשר לכתוב, להקליט 🎤 או לצלם 📷</small></div>';
+ chat.classList.toggle('busy',!!waiting);$('#cst').textContent=waiting?'מקליד…':'מחובר · העוזר שלך';
  cl.innerHTML=h;cl.scrollTop=1e9}
 function merge(items){if(!items||!items.length)return false;const have=new Set(FEED.map(x=>x.id));let n=0;if(items.some(x=>x.from==='me'))FEED=FEED.filter(x=>!x.local);items.forEach(x=>{if(!have.has(x.id)){FEED.push(x);n++}});FEED.sort((a,b)=>a.id<b.id?-1:1);FEED=FEED.slice(-300);store.set('feed',JSON.stringify(FEED.filter(x=>!x.local)));return n>0}
 function unread(){const seen=store.get('seen')||'';return FEED.filter(x=>x.from!=='me'&&x.id>seen).length}
@@ -394,7 +404,8 @@ function localMsg(t){FEED.push({id:'~'+Date.now(),at:Date.now(),from:'me',text:t
 function settle(){FEED=FEED.filter(x=>!x.local)}
 function chatSend(t){t=(t||'').trim();if(!t)return;localMsg(t);api({a:'chat',text:t,since:lastId()},r=>{settle();merge(r.items);waiting=0;drawFeed();markSeen();setTimeout(load,1000)},()=>{waiting=0;drawFeed()})}
 const cin=$('#cin');
-cin.addEventListener('input',()=>{cin.style.height='auto';cin.style.height=Math.min(cin.scrollHeight,120)+'px';const has=!!cin.value.trim();$('#csnd').hidden=!has;$('#cmic').hidden=has});
+$('#sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chatSend(b.textContent.replace(/^\S+\s/,''))});
+cin.addEventListener('input',()=>{$('#sug').classList.toggle('hide',!!cin.value.trim());cin.style.height='auto';cin.style.height=Math.min(cin.scrollHeight,120)+'px';const has=!!cin.value.trim();$('#csnd').hidden=!has;$('#cmic').hidden=has});
 $('#csnd').onclick=()=>{const t=cin.value;cin.value='';cin.dispatchEvent(new Event('input'));chatSend(t)};
 cin.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('#csnd').click()}});
 cl.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;USED[b.parentNode.dataset.mid]=b.dataset.cb;store.set('used',JSON.stringify(USED));b.parentNode.classList.add('used');burst(e.clientX,e.clientY,30);localMsg('👆 '+b.textContent);

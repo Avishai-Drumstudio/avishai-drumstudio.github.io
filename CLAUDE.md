@@ -59,3 +59,11 @@ End commit messages with the attribution lines the session gives you.
   The main secretary also asks at 23:00 in chat (scheduled task) and writes the answer as a request in "בקשות" for approval.
 - Payment check links `#pay=<gigId>&m=cash|transfer|no` still work (confirm → mark paid), but nothing creates them now.
   Calendar adoption in `create_event` skips events starting with 🎼 / 💰 / ☀️.
+
+## Tom (`tom/`) — Avishai's personal assistant app (PWA)
+- URL: https://avishai-drumstudio.github.io/tom/?k=<appKey> (Tom sends the link; the key is saved in localStorage).
+- Front end only: `tom/index.html` (office tiles + WhatsApp-style chat), `tom/sw.js` (shell cache + web push),
+  `tom/manifest.webmanifest`, icons. The backend is Tom's Google Apps Script web app (brain in Drive, `brain-vNN.js`):
+  GET `?a=feed|office|chat|cb|sub|task_add|task_toggle|expense&k=…` returns JSON; POST (no-cors, text/plain JSON) `{k,a:'voice'|'photo',b64,mime}`.
+- Push: payload-less Web Push signed with VAPID (ES256 in pure JS in the brain); the SW fetches the feed and shows the latest message.
+- Before pushing: `node --check` on the main script and on sw.js. Bump `const V='tom-vN'` in sw.js when shell files change.

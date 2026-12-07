@@ -68,7 +68,6 @@ button{font:inherit;color:inherit}
 .adv{--c1:#11151f;--bg:linear-gradient(135deg,#1c2433,#2c3a55)}
 .owe{--c1:#1a2230;--bg:linear-gradient(135deg,#f4f7fb 0%,#aab4c3 45%,#e6ebf2 60%,#7d889a 100%)}
 .owe .bd{color:#1a2230}.owe .big,.owe .lbl{text-shadow:none}.owe .chip{background:#1a2230;color:#fff}
-.crq{--c1:#4b2fd6;--bg:linear-gradient(135deg,#6a4cff,#2f8bff)}
 .fam{--c1:#e0663a;--bg:linear-gradient(135deg,#f08a4b,#c2456e)}
 .photo{position:absolute;inset:0;background:center/cover;opacity:.95}
 .kb{background-size:cover;animation:kb 14s ease-in-out infinite alternate}
@@ -143,7 +142,7 @@ button{font:inherit;color:inherit}
 </style>
 <main class="wrap" id="home">
   <button class="card w tom" data-r="tom" style="animation-delay:0s">
-    <div class="hd">תום · העוזר הראשי<span class="go">»</span></div>
+    <div class="hd">תום · העוזר הראשי<span class="bell" id="bell" role="button" aria-label="התראות">🔔<b id="bellN" hidden>0</b></span><span class="go">»</span></div>
     <div class="bd"><div class="row">
       <svg class="gad" viewBox="0 0 80 80"><rect x="14" y="18" width="52" height="44" rx="16" fill="#fff"/><rect x="20" y="26" width="40" height="26" rx="10" fill="#073b4c"/><circle cx="31" cy="39" r="5" fill="#21f3cf"/><circle cx="49" cy="39" r="5" fill="#21f3cf"/><rect x="37" y="6" width="6" height="12" fill="#fff"/><circle cx="40" cy="6" r="5" fill="#ffd23f"/><rect x="6" y="32" width="8" height="16" rx="4" fill="#fff"/><rect x="66" y="32" width="8" height="16" rx="4" fill="#fff"/></svg>
       <div><div class="lbl" id="tGreet">בוקר טוב אבישי 👋</div><div style="font:900 19px/1.25 Rubik" id="tLine">היום: הופעה אחת · 3 משימות</div>
@@ -205,12 +204,6 @@ button{font:inherit;color:inherit}
     <div class="ft">משימות מאשתי · זמן משפחה</div>
   </button>
 
-  <button class="card w crq" data-r="creq" style="animation-delay:.4s">
-    <div class="hd">🧠 בקשות לקלוד<span class="go">»</span></div>
-    <div class="bd" style="min-height:84px"><div class="row"><div><div class="big" id="cqN">–</div><div class="lbl">פתוחות</div></div><div class="lbl" id="cqLast" style="flex:1;opacity:.95"></div></div></div>
-    <div class="ft">מה שתום העביר לקלוד · לחץ כדי לסמן מה טופל</div>
-  </button>
-
   <button class="card w adv" data-r="adv" style="animation-delay:.42s">
     <div class="hd" style="color:#ffd23f">היועצים<span class="go" style="color:#11151f">»</span></div>
     <div class="bd"><div class="advs">
@@ -250,6 +243,19 @@ button{font:inherit;color:inherit}
 .dayc{align-self:center;font-size:12px;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:10px;margin:6px 0}
 .typing{align-self:flex-start;display:flex;align-items:center;gap:6px;background:#fff;color:#14213a;border-radius:14px;padding:8px 14px}.typing svg{width:26px;height:26px;animation:bob 1s ease-in-out infinite}.typing b{font:500 13px Rubik;color:#6b7690}.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#9aa3b5;animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes ty{50%{transform:translateY(-5px)}}
+.bell{position:relative;margin-inline-start:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:19px;text-shadow:none;cursor:pointer}
+.bell+.go{margin-inline-start:8px}
+.bell b{position:absolute;top:-4px;inset-inline-end:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e8263b;color:#fff;font:900 13px/22px Rubik;box-shadow:0 0 0 2px #fff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.drw{position:fixed;top:0;bottom:0;left:0;width:min(88vw,380px);z-index:65;background:#0f2140;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .35s cubic-bezier(.2,1,.3,1);box-shadow:8px 0 30px rgba(0,0,0,.5)}
+.drw.on{transform:none}.dwbg{position:fixed;inset:0;z-index:64;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s}.dwbg.on{opacity:1;pointer-events:auto}
+.dwh{display:flex;align-items:center;gap:8px;padding:max(14px,env(safe-area-inset-top)) 12px 12px;background:linear-gradient(180deg,#0fd8b6,#0a8f9e)}.dwh b{flex:1;font:900 19px Rubik}
+.dwh button{height:36px;border:0;border-radius:18px;padding:0 12px;background:#fff;color:#0a7f6c;font:700 13px Rubik;cursor:pointer}.dwh .dwx{width:36px;padding:0;font-size:16px}
+.dwl{flex:1;overflow:auto;padding:8px}
+.nt2{position:relative;padding:10px 12px 10px 28px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.06);font-size:15px;line-height:1.35;cursor:pointer}
+.nt2.un{background:#fff;color:#14213a}.nt2.un::after{content:"";position:absolute;left:10px;top:14px;width:10px;height:10px;border-radius:50%;background:#e8263b}
+.nt2 time{display:block;font-size:12px;opacity:.6;margin-bottom:2px}.nt2 p{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}.nt2.open p{-webkit-line-clamp:unset}
+.dwc{margin:8px 12px max(12px,env(safe-area-inset-bottom));height:50px;border:0;border-radius:14px;background:linear-gradient(180deg,#34e3c2,#0aa58c);color:#032b24;font:900 16px Rubik;cursor:pointer}
 .sug{display:flex;gap:8px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}.sug::-webkit-scrollbar{display:none}.sug button{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 14px Rubik;cursor:pointer;backdrop-filter:blur(6px)}.sug.hide{display:none}
 .hello{margin:auto;text-align:center;padding:20px}.hello svg{width:110px;height:110px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}.hello b{display:block;font:900 22px Rubik;margin-top:10px}.hello small{opacity:.75}
 .cbar{display:flex;align-items:flex-end;gap:6px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#0f2140}
@@ -263,6 +269,7 @@ button{font:inherit;color:inherit}
 .nbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#ffd23f;color:#3a2600;font:700 15px Rubik;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .nbar span{flex:1}
 </style>
+<aside class="drw" id="drw" aria-label="התראות מתום"><div class="dwh"><b>🔔 מה תום אמר</b><button id="dwAll">✓ סמן הכל</button><button class="dwx" id="dwX" aria-label="סגור">✕</button></div><div class="dwl" id="dwl"></div><button class="dwc" id="dwChat">💬 לשיחה עם תום</button></aside><div class="dwbg" id="dwbg"></div>
 <section class="chat" id="chat" aria-label="שיחה עם תום">
  <header class="ch"><button class="back" id="cback" aria-label="חזרה">›</button><div class="cav"><svg viewBox="0 0 80 80" aria-hidden="true"><rect x="14" y="18" width="52" height="44" rx="16" fill="#fff"/><rect x="20" y="26" width="40" height="26" rx="10" fill="#073b4c"/><circle class="eye" cx="31" cy="39" r="5" fill="#21f3cf"/><circle class="eye" cx="49" cy="39" r="5" fill="#21f3cf"/><rect x="37" y="6" width="6" height="12" fill="#fff"/><circle cx="40" cy="6" r="5" fill="#ffd23f"/><rect x="6" y="32" width="8" height="16" rx="4" fill="#fff"/><rect x="66" y="32" width="8" height="16" rx="4" fill="#fff"/></svg><i class="on"></i></div><div class="cn"><b>תום</b><small id="cst">מחובר · העוזר שלך</small></div></header>
  <div class="cl" id="cl"></div>
@@ -336,11 +343,10 @@ const R={
  home:['הבית',d=>{const f=d.fin||{},hc=(f.by_category||[]).filter(c=>(d.cats['בית']||[]).includes(c.cat)),cs=d.cash;return `<div class="pane"><h3>הוצאות החודש · ${ils(f.home)}</h3>${hc.map(c=>{const p=c.budget?Math.round(c.spent/c.budget*100):0,col=p>=100?'#e8263b':p>=80?'#f0a500':'#14a04b';return row(c.cat,ils(c.spent)+(c.budget?' / '+ils(c.budget):''),{t:c.cat,s:c.budget?p+'% מהתקציב':'בלי תקציב',rows:[['💸','הוצא',ils(c.spent)],['🎯','תקציב',c.budget?ils(c.budget):'לא הוגדר']],acts:[['✏️ קבע תקציב',{chat:'קבע תקציב חודשי ל'+c.cat+': '}]]})+(c.budget?`<div class="bar"><i style="background:${col}" data-w="${Math.min(p,100)}"></i></div>`:'')}).join('')||empty('עוד לא נרשמו הוצאות החודש')}</div>
   <div class="pane"><h3>מזומן</h3>${cs?row('אמור להיות עכשיו',ils(cs.expected_now),{t:'מזומן',s:cs.last_count?'ספירה אחרונה '+dm(cs.last_count.at):'עוד לא ספרנו',rows:[['➕','נכנס',ils(cs.cash_in)],['🥁','מהופעות',ils(cs.cash_in_from_gigs)],['➖','יצא',ils(cs.cash_out_logged)]],acts:[['✅ ספרתי',{chat:'ספרתי את המזומן, יש לנו '}]]}):empty('אין נתונים')}</div>`}],
  fam:['המשפחה שלנו',d=>`<div class="pane"><h3>משימות מאשתי</h3>${(d.tasks||[]).filter(x=>/💌|אשתי|אהובתי/.test(x.t)).map(x=>`<div class="chk${x.done?' done':''}" data-id="${esc(x.id)}"><s>✓</s><span>${esc(x.t.replace(/💌\s*/,''))}</span></div>`).join('')||empty('אין כרגע')}</div>`],
- creq:['🧠 בקשות לקלוד',d=>'<div class="pane" id="cqL">טוען…</div>'],
  adv:['היועצים',d=>[['סדר בעסק','#e8263b','מוודא שכל הופעה רשומה, עם מחיר, מחליף ותשלום','יועץ סדר בעסק: תעבור על השבועיים הקרובים ותגיד לי מה חסר'],['כספים · עסק','#c7920a','גבייה, הפרשה למס, מעקב מזומן','יועץ כספים עסק: מה מצב הכסף של העסק החודש?'],['כספים · בית','#9b2bd6','תקציב, חשבונות, סקירה שבועית','יועץ כספים בית: איך אנחנו עומדים בתקציב החודש?'],['תוכן ורילים','#1f6fe0','ריל בשבוע, רעיונות ועריכה','יועץ תוכן: מה הריל של השבוע?']].map(a=>`<div class="pane" style="border-inline-start:8px solid ${a[1]}"><h3>${a[0]}</h3>${a[2]}<div class="acts"><button class="btn" data-chat="${esc(a[3])}">דבר איתו</button></div></div>`).join('')]};
 /* ---- חדרים ---- */
 const room=$('#room');let curRoom='',pushed=0;
-function fillRoom(k){if(k==='creq')setTimeout(loadCreq,0);$('#rt').textContent=R[k][0];$('#rb').innerHTML=D?R[k][1](D):'<div class="pane">טוען…</div>';$$('#rb .pane').forEach((p,i)=>p.style.animationDelay=(.2+i*.06)+'s');setTimeout(()=>$$('#rb .bar i').forEach(i=>i.style.width=i.dataset.w+'%'),50);if(k==='task')taskList(0)}
+function fillRoom(k){$('#rt').textContent=R[k][0];$('#rb').innerHTML=D?R[k][1](D):'<div class="pane">טוען…</div>';$$('#rb .pane').forEach((p,i)=>p.style.animationDelay=(.2+i*.06)+'s');setTimeout(()=>$$('#rb .bar i').forEach(i=>i.style.width=i.dataset.w+'%'),50);if(k==='task')taskList(0)}
 function openRoom(card){const k=card.dataset.r,r=card.getBoundingClientRect(),cs=getComputedStyle(card);curRoom=k;
  room.style.setProperty('--c1',cs.getPropertyValue('--c1'));room.style.setProperty('--bg',cs.getPropertyValue('--bg'));
  room.style.transition='none';room.classList.remove('on');
@@ -399,9 +405,11 @@ function drawFeed(){let h='',pd='';FEED.slice(-150).filter(m=>!(m.from==='me'&&/
  chat.classList.toggle('busy',!!waiting);$('#cst').textContent=waiting?'מקליד…':'מחובר · העוזר שלך';
  cl.innerHTML=h;cl.scrollTop=1e9}
 function merge(items){if(!items||!items.length)return false;const have=new Set(FEED.map(x=>x.id));let n=0;if(items.some(x=>x.from==='me'))FEED=FEED.filter(x=>!x.local);items.forEach(x=>{if(!have.has(x.id)){FEED.push(x);n++}});FEED.sort((a,b)=>a.id<b.id?-1:1);FEED=FEED.slice(-300);store.set('feed',JSON.stringify(FEED.filter(x=>!x.local)));return n>0}
-function unread(){const seen=store.get('seen')||'';return FEED.filter(x=>x.from!=='me'&&x.id>seen).length}
+let READ={};try{READ=JSON.parse(store.get('read')||'{}')}catch(e){}
+const isUn=x=>x.from!=='me'&&!x.local&&x.id>(store.get('seen')||'')&&!READ[x.id];
+function unread(){return FEED.filter(isUn).length}
 function markSeen(){store.set('seen',lastId());saveCfg();showBadge()}
-function showBadge(){const n=chatOpen?0:unread(),c=$('.card.tom .hd');let b=c.querySelector('.badge');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='badge';c.appendChild(b)}b.textContent=n}
+function showBadge(){const n=unread(),b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':n;if($('#drw').classList.contains('on'))drawDrw();try{navigator.setAppBadge&&(n?navigator.setAppBadge(n):navigator.clearAppBadge())}catch(e){}}
 function pull(cb){api({a:'feed',since:lastId()},r=>{const ch=merge(r.items);if(ch&&FEED[FEED.length-1].from!=='me')waiting=0;if(chatOpen){if(ch||!waiting)drawFeed();markSeen()}else showBadge();cb&&cb()})}
 function openChatScreen(){chatOpen=true;chat.classList.add('on');drawFeed();markSeen();pull();try{history.pushState({c:1},'');chatPushed=1}catch(e){}}
 let chatPushed=0;
@@ -455,15 +463,18 @@ setInterval(()=>{if(!document.hidden&&chatOpen)pull()},4000);
 setInterval(()=>{if(!document.hidden&&!chatOpen)pull()},30000);
 saveCfg();nbar();showBadge();pull();
 
-/* ---- בקשות לקלוד ---- */
-let CQ=[];try{CQ=JSON.parse(store.get('creqs')||'[]')}catch(e){}
-function drawCq(){const el=$('#cqL'),open=CQ.filter(x=>!x.done);$('#cqN').textContent=open.length;$('#cqLast').textContent=open[0]?open[0].text.slice(0,70)+'…':'הכל טופל 🎉';if(!el)return;
- el.innerHTML=CQ.length?CQ.map(x=>`<div class="chk cq${x.done?' done':''}" data-cq="${esc(x.id)}"><s>✓</s><span><small style="opacity:.6">${new Date(x.at).getDate()}/${new Date(x.at).getMonth()+1} · </small>${esc(x.text.split('\n')[0].slice(0,140))}</span></div>`).join(''):'<div class="ln"><span style="opacity:.6">עוד אין בקשות</span></div>'}
-function loadCreq(){drawCq();api({a:'creqs'},r=>{CQ=r.items||[];store.set('creqs',JSON.stringify(CQ));drawCq()})}
-room.addEventListener('click',e=>{const c=e.target.closest('[data-cq]');if(!c)return;e.stopImmediatePropagation();const x=CQ.find(y=>y.id===c.dataset.cq);if(!x)return;
- if(e.target.closest('s')){x.done=!x.done;store.set('creqs',JSON.stringify(CQ));drawCq();if(x.done)win('טופל ✓',e);api({a:'creq_toggle',id:x.id});return}
- openDet({t:'בקשה לקלוד',s:new Date(x.at).toLocaleString('he-IL'),rows:[['📝','',x.text]],acts:[]},'#4b2fd6')},true);
-drawCq();api({a:'creqs'},r=>{CQ=r.items||[];store.set('creqs',JSON.stringify(CQ));drawCq()});
+
+/* ---- חלון התראות ---- */
+const drw=$('#drw'),dwbg=$('#dwbg');
+function drawDrw(){const it=FEED.filter(x=>x.from!=='me'&&!x.local).slice(-80).reverse();
+ $('#dwl').innerHTML=it.length?it.map(x=>`<div class="nt2${isUn(x)?' un':''}" data-nid="${esc(x.id)}"><time>${dayLbl(x.at)} · ${hm(x.at)}</time><p>${esc(x.text)}</p></div>`).join(''):'<p style="opacity:.6;text-align:center;margin-top:40px">אין עדיין הודעות מתום</p>'}
+function openDrw(){drawDrw();drw.classList.add('on');dwbg.classList.add('on');pull()}
+function closeDrw(){drw.classList.remove('on');dwbg.classList.remove('on')}
+$('#bell').addEventListener('click',e=>{e.stopPropagation();openDrw()});
+dwbg.onclick=closeDrw;$('#dwX').onclick=closeDrw;
+$('#dwAll').onclick=e=>{FEED.forEach(x=>{if(isUn(x))READ[x.id]=1});store.set('read',JSON.stringify(READ));showBadge();drawDrw();win('הכל נקרא ✓',e)};
+$('#dwChat').onclick=()=>{closeDrw();openChatScreen()};
+$('#dwl').addEventListener('click',e=>{const n=e.target.closest('[data-nid]');if(!n)return;n.classList.toggle('open');if(n.classList.contains('un')){READ[n.dataset.nid]=1;store.set('read',JSON.stringify(READ));n.classList.remove('un');showBadge()}});
 /* ---- התחלה ---- */
 try{const c=store.get('office');if(c){D=JSON.parse(c);render()}}catch(e){}
 load();setInterval(()=>{if(!document.hidden&&!curRoom)load()},120000);

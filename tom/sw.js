@@ -1,9 +1,9 @@
 // תום – service worker: מעטפת מהירה + התראות
-const V='tom-v9',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','apple-touch-icon.png'];
+const V='tom-v10',SHELL=['./','index.html','manifest.webmanifest','icon-192.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='tom-cfg').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
- e.respondWith(caches.open(V).then(c=>fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r}).catch(()=>c.match(e.request,{ignoreSearch:true}))))});
+ e.respondWith(caches.open(V).then(c=>fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok)c.put(e.request,r.clone());return r}).catch(()=>c.match(e.request,{ignoreSearch:true}))))});
 async function cfg(){try{const r=await (await caches.open('tom-cfg')).match('cfg');return r?await r.json():{}}catch(e){return{}}}
 self.addEventListener('push',e=>{e.waitUntil((async()=>{let title='תום',body='יש לך הודעה חדשה',tag='tom';
  try{const c=await cfg();if(c.k){const r=await fetch(c.api+'?a=feed&limit=10&k='+encodeURIComponent(c.k)+'&since='+encodeURIComponent(c.seen||''));const j=await r.json();

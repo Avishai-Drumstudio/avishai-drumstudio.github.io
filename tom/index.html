@@ -68,6 +68,7 @@ button{font:inherit;color:inherit}
 .adv{--c1:#11151f;--bg:linear-gradient(135deg,#1c2433,#2c3a55)}
 .owe{--c1:#1a2230;--bg:linear-gradient(135deg,#f4f7fb 0%,#aab4c3 45%,#e6ebf2 60%,#7d889a 100%)}
 .owe .bd{color:#1a2230}.owe .big,.owe .lbl{text-shadow:none}.owe .chip{background:#1a2230;color:#fff}
+.crq{--c1:#4b2fd6;--bg:linear-gradient(135deg,#6a4cff,#2f8bff)}
 .fam{--c1:#e0663a;--bg:linear-gradient(135deg,#f08a4b,#c2456e)}
 .photo{position:absolute;inset:0;background:center/cover;opacity:.95}
 .kb{background-size:cover;animation:kb 14s ease-in-out infinite alternate}
@@ -204,6 +205,12 @@ button{font:inherit;color:inherit}
     <div class="ft">משימות מאשתי · זמן משפחה</div>
   </button>
 
+  <button class="card w crq" data-r="creq" style="animation-delay:.4s">
+    <div class="hd">🧠 בקשות לקלוד<span class="go">»</span></div>
+    <div class="bd" style="min-height:84px"><div class="row"><div><div class="big" id="cqN">–</div><div class="lbl">פתוחות</div></div><div class="lbl" id="cqLast" style="flex:1;opacity:.95"></div></div></div>
+    <div class="ft">מה שתום העביר לקלוד · לחץ כדי לסמן מה טופל</div>
+  </button>
+
   <button class="card w adv" data-r="adv" style="animation-delay:.42s">
     <div class="hd" style="color:#ffd23f">היועצים<span class="go" style="color:#11151f">»</span></div>
     <div class="bd"><div class="advs">
@@ -329,10 +336,11 @@ const R={
  home:['הבית',d=>{const f=d.fin||{},hc=(f.by_category||[]).filter(c=>(d.cats['בית']||[]).includes(c.cat)),cs=d.cash;return `<div class="pane"><h3>הוצאות החודש · ${ils(f.home)}</h3>${hc.map(c=>{const p=c.budget?Math.round(c.spent/c.budget*100):0,col=p>=100?'#e8263b':p>=80?'#f0a500':'#14a04b';return row(c.cat,ils(c.spent)+(c.budget?' / '+ils(c.budget):''),{t:c.cat,s:c.budget?p+'% מהתקציב':'בלי תקציב',rows:[['💸','הוצא',ils(c.spent)],['🎯','תקציב',c.budget?ils(c.budget):'לא הוגדר']],acts:[['✏️ קבע תקציב',{chat:'קבע תקציב חודשי ל'+c.cat+': '}]]})+(c.budget?`<div class="bar"><i style="background:${col}" data-w="${Math.min(p,100)}"></i></div>`:'')}).join('')||empty('עוד לא נרשמו הוצאות החודש')}</div>
   <div class="pane"><h3>מזומן</h3>${cs?row('אמור להיות עכשיו',ils(cs.expected_now),{t:'מזומן',s:cs.last_count?'ספירה אחרונה '+dm(cs.last_count.at):'עוד לא ספרנו',rows:[['➕','נכנס',ils(cs.cash_in)],['🥁','מהופעות',ils(cs.cash_in_from_gigs)],['➖','יצא',ils(cs.cash_out_logged)]],acts:[['✅ ספרתי',{chat:'ספרתי את המזומן, יש לנו '}]]}):empty('אין נתונים')}</div>`}],
  fam:['המשפחה שלנו',d=>`<div class="pane"><h3>משימות מאשתי</h3>${(d.tasks||[]).filter(x=>/💌|אשתי|אהובתי/.test(x.t)).map(x=>`<div class="chk${x.done?' done':''}" data-id="${esc(x.id)}"><s>✓</s><span>${esc(x.t.replace(/💌\s*/,''))}</span></div>`).join('')||empty('אין כרגע')}</div>`],
+ creq:['🧠 בקשות לקלוד',d=>'<div class="pane" id="cqL">טוען…</div>'],
  adv:['היועצים',d=>[['סדר בעסק','#e8263b','מוודא שכל הופעה רשומה, עם מחיר, מחליף ותשלום','יועץ סדר בעסק: תעבור על השבועיים הקרובים ותגיד לי מה חסר'],['כספים · עסק','#c7920a','גבייה, הפרשה למס, מעקב מזומן','יועץ כספים עסק: מה מצב הכסף של העסק החודש?'],['כספים · בית','#9b2bd6','תקציב, חשבונות, סקירה שבועית','יועץ כספים בית: איך אנחנו עומדים בתקציב החודש?'],['תוכן ורילים','#1f6fe0','ריל בשבוע, רעיונות ועריכה','יועץ תוכן: מה הריל של השבוע?']].map(a=>`<div class="pane" style="border-inline-start:8px solid ${a[1]}"><h3>${a[0]}</h3>${a[2]}<div class="acts"><button class="btn" data-chat="${esc(a[3])}">דבר איתו</button></div></div>`).join('')]};
 /* ---- חדרים ---- */
 const room=$('#room');let curRoom='',pushed=0;
-function fillRoom(k){$('#rt').textContent=R[k][0];$('#rb').innerHTML=D?R[k][1](D):'<div class="pane">טוען…</div>';$$('#rb .pane').forEach((p,i)=>p.style.animationDelay=(.2+i*.06)+'s');setTimeout(()=>$$('#rb .bar i').forEach(i=>i.style.width=i.dataset.w+'%'),50);if(k==='task')taskList(0)}
+function fillRoom(k){if(k==='creq')setTimeout(loadCreq,0);$('#rt').textContent=R[k][0];$('#rb').innerHTML=D?R[k][1](D):'<div class="pane">טוען…</div>';$$('#rb .pane').forEach((p,i)=>p.style.animationDelay=(.2+i*.06)+'s');setTimeout(()=>$$('#rb .bar i').forEach(i=>i.style.width=i.dataset.w+'%'),50);if(k==='task')taskList(0)}
 function openRoom(card){const k=card.dataset.r,r=card.getBoundingClientRect(),cs=getComputedStyle(card);curRoom=k;
  room.style.setProperty('--c1',cs.getPropertyValue('--c1'));room.style.setProperty('--bg',cs.getPropertyValue('--bg'));
  room.style.transition='none';room.classList.remove('on');
@@ -446,6 +454,16 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();lo
 setInterval(()=>{if(!document.hidden&&chatOpen)pull()},4000);
 setInterval(()=>{if(!document.hidden&&!chatOpen)pull()},30000);
 saveCfg();nbar();showBadge();pull();
+
+/* ---- בקשות לקלוד ---- */
+let CQ=[];try{CQ=JSON.parse(store.get('creqs')||'[]')}catch(e){}
+function drawCq(){const el=$('#cqL'),open=CQ.filter(x=>!x.done);$('#cqN').textContent=open.length;$('#cqLast').textContent=open[0]?open[0].text.slice(0,70)+'…':'הכל טופל 🎉';if(!el)return;
+ el.innerHTML=CQ.length?CQ.map(x=>`<div class="chk cq${x.done?' done':''}" data-cq="${esc(x.id)}"><s>✓</s><span><small style="opacity:.6">${new Date(x.at).getDate()}/${new Date(x.at).getMonth()+1} · </small>${esc(x.text.split('\n')[0].slice(0,140))}</span></div>`).join(''):'<div class="ln"><span style="opacity:.6">עוד אין בקשות</span></div>'}
+function loadCreq(){drawCq();api({a:'creqs'},r=>{CQ=r.items||[];store.set('creqs',JSON.stringify(CQ));drawCq()})}
+room.addEventListener('click',e=>{const c=e.target.closest('[data-cq]');if(!c)return;e.stopImmediatePropagation();const x=CQ.find(y=>y.id===c.dataset.cq);if(!x)return;
+ if(e.target.closest('s')){x.done=!x.done;store.set('creqs',JSON.stringify(CQ));drawCq();if(x.done)win('טופל ✓',e);api({a:'creq_toggle',id:x.id});return}
+ openDet({t:'בקשה לקלוד',s:new Date(x.at).toLocaleString('he-IL'),rows:[['📝','',x.text]],acts:[]},'#4b2fd6')},true);
+drawCq();api({a:'creqs'},r=>{CQ=r.items||[];store.set('creqs',JSON.stringify(CQ));drawCq()});
 /* ---- התחלה ---- */
 try{const c=store.get('office');if(c){D=JSON.parse(c);render()}}catch(e){}
 load();setInterval(()=>{if(!document.hidden&&!curRoom)load()},120000);

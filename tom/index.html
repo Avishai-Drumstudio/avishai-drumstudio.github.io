@@ -256,6 +256,8 @@ button{font:inherit;color:inherit}
 .nt2.un{background:#fff;color:#14213a}.nt2.un::after{content:"";position:absolute;left:10px;top:14px;width:10px;height:10px;border-radius:50%;background:#e8263b}
 .nt2 time{display:block;font-size:12px;opacity:.6;margin-bottom:2px}.nt2 p{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}.nt2.open p{-webkit-line-clamp:unset}
 .dwc{margin:8px 12px max(12px,env(safe-area-inset-bottom));height:50px;border:0;border-radius:14px;background:linear-gradient(180deg,#34e3c2,#0aa58c);color:#032b24;font:900 16px Rubik;cursor:pointer}
+.ptr{position:fixed;top:0;left:50%;z-index:90;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#fff;color:#0a8f9e;display:grid;place-items:center;font:900 24px Rubik;box-shadow:0 4px 14px rgba(0,0,0,.4);transform:translateY(-60px);opacity:0;pointer-events:none}
+.ptr.spin{animation:ptrs .8s linear infinite}@keyframes ptrs{to{rotate:360deg}}
 .sug{display:flex;gap:8px;overflow-x:auto;padding:6px 10px;scrollbar-width:none}.sug::-webkit-scrollbar{display:none}.sug button{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 14px Rubik;cursor:pointer;backdrop-filter:blur(6px)}.sug.hide{display:none}
 .hello{margin:auto;text-align:center;padding:20px}.hello svg{width:110px;height:110px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.4))}.hello b{display:block;font:900 22px Rubik;margin-top:10px}.hello small{opacity:.75}
 .cbar{display:flex;align-items:flex-end;gap:6px;padding:8px 10px max(10px,env(safe-area-inset-bottom));background:#0f2140}
@@ -277,6 +279,7 @@ button{font:inherit;color:inherit}
  <div class="cbar"><label class="cbtn" title="קובץ"><input type="file" id="cfile" hidden>📎</label><label class="cbtn" title="צלם קבלה"><input type="file" accept="image/*" capture="environment" id="cpic" hidden>📷</label><textarea id="cin" rows="1" placeholder="הודעה לתום"></textarea><button class="cbtn mic" id="cmic" aria-label="הקלטה">🎤</button><button class="cbtn snd" id="csnd" aria-label="שלח" hidden>➤</button></div>
 </section>
 <div class="recb" id="recbar" hidden><span class="dot"></span><span id="rect">0:00</span><b>מקליט… לחץ לשליחה</b><button id="recx">ביטול</button></div>
+<div class="ptr" id="ptr">↻</div>
 <div class="toast" id="toast"></div><canvas id="fx"></canvas>
 <input type="file" id="file" accept="image/*" hidden>
 <script>
@@ -410,7 +413,7 @@ const isUn=x=>x.from!=='me'&&!x.local&&x.id>(store.get('seen')||'')&&!READ[x.id]
 function unread(){return FEED.filter(isUn).length}
 function markSeen(){store.set('seen',lastId());saveCfg();showBadge()}
 function showBadge(){const n=unread(),b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':n;if($('#drw').classList.contains('on'))drawDrw();try{navigator.setAppBadge&&(n?navigator.setAppBadge(n):navigator.clearAppBadge())}catch(e){}}
-function pull(cb){api({a:'feed',since:lastId()},r=>{const ch=merge(r.items);if(ch&&FEED[FEED.length-1].from!=='me')waiting=0;if(chatOpen){if(ch||!waiting)drawFeed();markSeen()}else showBadge();cb&&cb()})}
+function pull(cb){api({a:'feed',since:lastId()},r=>{const ch=merge(r.items);if(ch&&FEED[FEED.length-1].from!=='me')waiting=0;if(chatOpen){if(ch||!waiting)drawFeed();markSeen()}else showBadge();cb&&cb()},()=>cb&&cb())}
 function openChatScreen(){chatOpen=true;chat.classList.add('on');drawFeed();markSeen();pull();try{history.pushState({c:1},'');chatPushed=1}catch(e){}}
 let chatPushed=0;
 function closeChat(){chatOpen=false;chat.classList.remove('on');showBadge()}
@@ -475,6 +478,16 @@ dwbg.onclick=closeDrw;$('#dwX').onclick=closeDrw;
 $('#dwAll').onclick=e=>{FEED.forEach(x=>{if(isUn(x))READ[x.id]=1});store.set('read',JSON.stringify(READ));showBadge();drawDrw();win('הכל נקרא ✓',e)};
 $('#dwChat').onclick=()=>{closeDrw();openChatScreen()};
 $('#dwl').addEventListener('click',e=>{const n=e.target.closest('[data-nid]');if(!n)return;n.classList.toggle('open');if(n.classList.contains('un')){READ[n.dataset.nid]=1;store.set('read',JSON.stringify(READ));n.classList.remove('un');showBadge()}});
+
+/* ---- משיכה למטה לרענון ---- */
+(function(){const ptr=$('#ptr');let y0=null,el=null,dy=0,busy=false;
+ const scroller=t=>{for(const sel of['#cl','#dwl','#room']){const c=t.closest&&t.closest(sel);if(c)return c}return document.scrollingElement};
+ addEventListener('touchstart',e=>{if(busy||sheet.classList.contains('on'))return;el=scroller(e.target);if(el.scrollTop<=0){y0=e.touches[0].clientY;dy=0}else y0=null},{passive:true});
+ addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0){ptr.style.opacity=0;return}const d=Math.min(dy*.5,90);ptr.style.transform=`translateY(${d}px) rotate(${dy*2}deg)`;ptr.style.opacity=Math.min(dy/120,1)},{passive:true});
+ addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(dy<140){ptr.style.transition='transform .25s,opacity .25s';ptr.style.transform='translateY(-60px)';ptr.style.opacity=0;setTimeout(()=>ptr.style.transition='',260);return}
+  busy=true;ptr.style.transform='translateY(70px)';ptr.classList.add('spin');let n=0;const done=()=>{if(++n<2)return;busy=false;ptr.classList.remove('spin');ptr.style.transition='transform .25s,opacity .25s';ptr.style.transform='translateY(-60px)';ptr.style.opacity=0;setTimeout(()=>ptr.style.transition='',260);toast('רוענן ✓')};
+  api({a:'office'},d=>{D=d;store.set('office',JSON.stringify(d));render();if(curRoom)fillRoom(curRoom);done()},done);pull(done)});
+})();
 /* ---- התחלה ---- */
 try{const c=store.get('office');if(c){D=JSON.parse(c);render()}}catch(e){}
 load();setInterval(()=>{if(!document.hidden&&!curRoom)load()},120000);

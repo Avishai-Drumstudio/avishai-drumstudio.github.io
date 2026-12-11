@@ -211,6 +211,7 @@ button{font:inherit;color:inherit}
     <div class="ft">תום מנהל אותם ומביא לך רק מה שחשוב</div>
   </button>
 </main>
+<div style="text-align:center;font-size:11px;opacity:.35;margin:14px 0 0">תום · גרסה 15</div>
 <nav class="dock">
   <button class="k" data-q="task">✓ משימה</button>
   <button class="t" data-q="tom">🎤 דבר עם תום</button>
@@ -262,7 +263,8 @@ button{font:inherit;color:inherit}
 .sw{position:relative;overflow:hidden;border-radius:10px;margin:4px 0}
 .swb{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font:900 15px Rubik;color:#fff;background:linear-gradient(90deg,#e8263b 50%,#14a04b 50%)}
 .sw[data-dir="l"] .swb{background:#e8263b}.sw[data-dir="r"] .swb{background:#14a04b}
-.swf{position:relative;background:#fff;touch-action:pan-y;transition:transform .2s}.swf .ln{padding:10px 4px;border:0}
+.swf{position:relative;display:flex;align-items:center;background:#fff;touch-action:pan-y;transition:transform .2s}.swf .ln{flex:1;padding:10px 4px;border:0}
+.swq{display:flex;gap:4px;order:2;padding-inline-start:4px}.swq button{width:36px;height:36px;border-radius:50%;border:0;background:#eef2f8;font-size:16px;cursor:pointer}
 .bb .q{background:rgba(0,0,0,.08);border-inline-start:4px solid #0a8f9e;border-radius:8px;padding:5px 8px;margin-bottom:6px;font-size:13px;opacity:.85;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bb.m .q{background:rgba(255,255,255,.35);border-color:#fff}
 .bb.swp{transition:none}.bb{touch-action:pan-y}
@@ -349,7 +351,7 @@ const R={
   <div class="pane"><h3>משימות פתוחות</h3>${(d.tasks||[]).filter(x=>!x.done).slice(0,6).map(x=>`<div class="chk" data-id="${esc(x.id)}"><s>✓</s><span>${esc(x.t)}</span></div>`).join('')||empty('אין 🎉')}</div>
   ${d.late14?tip(d.late14+' לקוחות לא שילמו מעל 14 יום. לנסח להם תזכורות חמות?','נסח תזכורות תשלום חמות לכל מי שחייב לי מעל 14 יום, כל אחת בנפרד לאישורי'):''}`}],
  biz:['העסק',d=>{const gt=d.gigToday,m=gt&&/צא ב-(\d{1,2}:\d\d)/.exec(gt.plan||'');return (gt?`<div class="pane gigday"><h3>🥁 יום הופעה · ${esc(gigTitle(gt))}</h3>${m?`<div class="lbl">יוצאים בעוד</div><div class="big" id="cd" data-t="${m[1]}">--:--</div>`:''}<div class="ln tap" data-d="${(()=>{const k='d'+(detN++);DET[k]=gigDet(gt);return k})()}" style="border:0;color:#fff"><span>${esc(gt.plan||('בלאנס '+(gt.balance||'עוד לא ידוע')))}</span><b><em>‹</em></b></div>${gt.waze?`<a class="wz" href="${esc(gt.waze)}" target="_blank" rel="noopener">🚗 נווט בוויז</a>`:''}</div>`:'')+
-  `<div class="pane"><h3>הלו״ז השבוע</h3>${d.week.map(gigRow).join('')||empty('שבוע פנוי')}</div><div class="pane"><h3>מחכים לתשובה</h3>${d.waiting.length?'<div class="swh">← החלק שמאלה למחיקה · ימינה לענות דרך תום →</div>':''}${d.waiting.map(w=>`<div class="sw" data-avk="${esc(w.key||'')}"><div class="swb"><span class="g">💬 לענות</span><span class="r">🗑 למחוק</span></div><div class="swf">`+row(w.name+' · '+dm(w.date)+(w.place?' · '+w.place:''),'זמינות?',{t:w.name,s:'שאל על '+dm(w.date),rows:[['💬','הודעה',w.text],['📅','תאריך',dm(w.date)],['🏛','מקום',w.place||'']].filter(r=>r[2]),acts:[['💬 לענות דרך תום',{av:w.key,mode:'ask'}],['🗑 למחוק – כבר עניתי',{av:w.key,mode:'del'}]]})+'</div></div>').join('')||empty('אין 👍')}</div>
+  `<div class="pane"><h3>הלו״ז השבוע</h3>${d.week.map(gigRow).join('')||empty('שבוע פנוי')}</div><div class="pane"><h3>מחכים לתשובה</h3>${d.waiting.length?'<div class="swh">← החלק שמאלה למחיקה · ימינה לענות דרך תום →</div>':''}${d.waiting.map(w=>`<div class="sw" data-avk="${esc(w.key||'')}"><div class="swb"><span class="g">💬 לענות</span><span class="r">🗑 למחוק</span></div><div class="swf"><span class="swq"><button data-av="${esc(w.key||'')}" data-avm="ask" aria-label="לענות">💬</button><button data-av="${esc(w.key||'')}" data-avm="del" aria-label="למחוק">🗑</button></span>`+row(w.name+' · '+dm(w.date)+(w.place?' · '+w.place:''),'זמינות?',{t:w.name,s:'שאל על '+dm(w.date),rows:[['💬','הודעה',w.text],['📅','תאריך',dm(w.date)],['🏛','מקום',w.place||'']].filter(r=>r[2]),acts:[['💬 לענות דרך תום',{av:w.key,mode:'ask'}],['🗑 למחוק – כבר עניתי',{av:w.key,mode:'del'}]]})+'</div></div>').join('')||empty('אין 👍')}</div>
   ${d.week.some(x=>!x.price&&!x.fixed&&!x.sub)?tip('יש הופעות השבוע בלי מחיר בסטודיו מנג׳ר. לבדוק ולהשלים?','בדוק אילו הופעות בשבועיים הקרובים חסר להן מחיר בסטודיו מנג׳ר ותציע לי להשלים','בדוק'):''}`}],
  stu:['אולפן',d=>`<div class="pane"><h3>הקלטות השבוע</h3>${d.week.filter(x=>x.rec).map(gigRow).join('')||empty('אין הקלטות השבוע')}</div>`],
  task:['משימות',d=>`<div class="seg" id="seg"><button class="on" data-p="0">היום</button><button data-p="7">השבוע</button><button data-p="31">החודש</button><button data-p="999">הכל</button></div><div class="pane" id="tl"></div>`],
@@ -512,7 +514,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-av]');if(!
 (function(){let f=null,x0=0,y0=0,dx=0,lock=0;
  room.addEventListener('touchstart',e=>{const s=e.target.closest('.swf');if(!s)return;f=s;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=0;f.style.transition='none'},{passive:true});
  room.addEventListener('touchmove',e=>{if(!f)return;const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;if(!lock)lock=Math.abs(mx)>Math.abs(my)+4?1:(Math.abs(my)>8?2:0);if(lock!==1)return;dx=mx;f.style.transform=`translateX(${dx}px)`;f.parentNode.dataset.dir=dx<0?'l':'r'},{passive:true});
- room.addEventListener('touchend',()=>{if(!f)return;const s=f,k=s.parentNode.dataset.avk;f=null;s.style.transition='';if(lock===1)window._swT=Date.now();if(lock===1&&Math.abs(dx)>90){s.style.transform=`translateX(${dx<0?-100:100}%)`;setTimeout(()=>{if(dx<0)avDel(k);else avAsk(k)},180)}else s.style.transform='';},{passive:true});
+ room.addEventListener('touchend',()=>{if(!f)return;const s=f,k=s.parentNode.dataset.avk;f=null;s.style.transition='';if(lock===1)window._swT=Date.now();if(lock===1&&Math.abs(dx)>70){s.style.transform=`translateX(${dx<0?-100:100}%)`;setTimeout(()=>{if(dx<0)avDel(k);else avAsk(k)},180)}else s.style.transform='';},{passive:true});
 })();
 
 /* ---- תגובה להודעה (החלקה ימינה, כמו בוואטסאפ) ---- */

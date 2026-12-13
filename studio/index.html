@@ -176,7 +176,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261214000346';
+window.STUDIO_VERSION = '20261214000658';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -4236,6 +4236,24 @@ function App() {
 
 window.__startApp = () => ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} />`);
 if (window.__startWhenReady) window.__startApp();
+})();
+</script>
+<script>
+/* משיכה למטה = רענון (באפליקציה מהמסך הבית אין את זה מעצמו) */
+(function () {
+  var standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (!standalone || !('ontouchstart' in window)) return;
+  var el = document.createElement('div'), y0 = null, d = 0, busy = false, LIM = 80;
+  el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = 'position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);width:40px;height:40px;margin-left:-20px;border-radius:50%;z-index:9999;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 6px 20px rgba(80,40,160,.35);opacity:0;transform:translateY(-60px);transition:none;pointer-events:none';
+  el.textContent = '↻'; document.body.appendChild(el);
+  var blocked = function (t) { if (document.querySelector('[role=dialog]')) return true; for (var n = t; n && n !== document.body; n = n.parentNode) { if (n.scrollTop > 0) return true; } return false; };
+  window.addEventListener('touchstart', function (e) { if (busy || e.touches.length !== 1 || window.scrollY > 0 || blocked(e.target)) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; }, { passive: true });
+  window.addEventListener('touchmove', function (e) { if (y0 === null || busy) return; d = e.touches[0].clientY - y0; if (d <= 0 || window.scrollY > 0) { el.style.opacity = 0; return; }
+    var p = Math.min(d, LIM * 1.6); el.style.transition = 'none'; el.style.opacity = Math.min(1, p / LIM); el.style.transform = 'translateY(' + (p * 0.6 - 20) + 'px) rotate(' + (p * 3) + 'deg)'; }, { passive: true });
+  window.addEventListener('touchend', function () { if (y0 === null || busy) return; y0 = null;
+    if (d >= LIM) { busy = true; el.style.transition = 'transform .2s'; el.style.transform = 'translateY(40px)'; el.animate && el.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 700, iterations: Infinity }); setTimeout(function () { location.reload(); }, 250); }
+    else { el.style.transition = 'opacity .2s, transform .2s'; el.style.opacity = 0; el.style.transform = 'translateY(-60px)'; } d = 0; }, { passive: true });
 })();
 </script>
 </body>

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://www.gstatic.com"><link rel="preconnect" href="https://firestore.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=01a52c03">
+<link rel="stylesheet" href="app.css?v=03d7217c">
 <style>
 :root {
   --bg: #140d2b; --glow-pct: 100%;
@@ -130,6 +130,10 @@ button, a, [role="button"] { touch-action: manipulation; }
   25% { transform: scale(1.14); } 50% { transform: scale(1); } 100% { box-shadow: 0 0 0 10px transparent; } }
 @keyframes needPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(230,255,0,.95); } 50% { box-shadow: 0 0 0 6px rgba(230,255,0,0); } }
 .needsub-cell { outline: 3px solid #e6ff00; outline-offset: -1px; }
+@keyframes focusBlink { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.95); outline-color: #ef4444; } 50% { box-shadow: 0 0 0 9px rgba(239,68,68,0); outline-color: transparent; } }
+.focus-blink { outline: 3px solid #ef4444; outline-offset: -1px; animation: focusBlink .8s ease-in-out 8; z-index: 3; }
+@keyframes drawerIn { from { transform: translateX(105%); } to { transform: none; } }
+.drawer-in { animation: drawerIn .28s cubic-bezier(.2,.8,.2,1); }
 .needsub, .needsub-badge { animation: needPulse 1.6s ease-in-out infinite; }
 .needsub-card { animation: needPulse 2.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .needsub, .needsub-badge, .needsub-card { animation: none; } }
@@ -172,7 +176,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261123172000';
+window.STUDIO_VERSION = '20261213210614';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -313,6 +317,7 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;opa
   // היומן "נשאר מחובר": הטוקן של גוגל חי שעה, אז מחדשים אותו לבד (בלי לשאול) בלחיצה על סנכרון.
   // חייב לרוץ ישר מתוך לחיצה (אחרת הדפדפן חוסם את החלון של גוגל). מתנתק רק בהחלפת משתמש.
   var renewing = null;
+  window.__gcalReady = function () { return !!(bridge() || tokOk()); };
   window.__gcalEnsure = function () {
     if (bridge() || tokOk()) return Promise.resolve(true);
     if (window.GCAL_REDIRECT) { try { localStorage.setItem('studio-gcal-resume', '1'); } catch (e) {} return gcalRedirect(!!rememberedCal()); }
@@ -920,9 +925,9 @@ const normalize = v => {
   if (config && config.reminderText === 'היי {שם}, תזכורת ידידותית לגבי התשלום על {אירוע} ({תאריך}) בסך {סכום}. אשמח להעברה כשנוח לך. תודה! 🥁') config = Object.assign({}, config, { reminderText: 'שלום {שם}, מה שלומך? 🙂 מזכיר לגבי התשלום על {אירוע} ({תאריך}) בסך {סכום}. אשמח להעברה כשנוח לך. תודה! 🥁' });
   let gigsOut = filled, clientsOut = clients;
   if (config && (config.colorPatch || 0) < 4) {
-    const SA = ['אביחי סעדה', 'סעדה בארי', 'בארי סעדה', 'סעדה'].map(x => x.toLowerCase());
+    const SA = ['אבישי סעדה', 'סעדה בארי', 'בארי סעדה', 'סעדה'].map(x => x.toLowerCase());
     const isSA = n => SA.includes(cleanName(n).toLowerCase());
-    gigsOut = filled.map(g => isSA(g.client) ? Object.assign({}, g, { client: 'סעדה', contactName: 'סעדה', contactPhone: '052-6071590', title: (g.title || '').replace(/(אביחי סעדה|סעדה בארי|בארי סעדה)/g, 'סעדה') }) : g);
+    gigsOut = filled.map(g => isSA(g.client) ? Object.assign({}, g, { client: 'סעדה', contactName: 'סעדה', contactPhone: '052-6071590', title: (g.title || '').replace(/(אבישי סעדה|סעדה בארי|בארי סעדה)/g, 'סעדה') }) : g);
     const keep = clients.filter(c => !isSA(c.name)), was = clients.find(c => isSA(c.name)) || {};
     clientsOut = keep.concat([Object.assign({ id: uid(), email: '', notes: '' }, was, { name: 'סעדה', phone: '052-6071590', contacts: [{ name: 'סעדה', phone: '052-6071590' }] })]);
   }
@@ -2010,7 +2015,7 @@ const docTapAction = (g, k, onPay, onDoc) => { const t = docTarget(g, k), st = d
 const SM_TAB = { data: 'נתונים', rq: 'בקשות' };
 const SM_HEAD = ['id', 'סוג', 'תאריך', 'שעת באלנס', 'שעת התחלה', 'מקום', 'לקוח/זוג', 'הפקה', 'מחיר', 'מע"מ', 'סטטוס תשלום', 'חשבונית/קבלה', 'קוד לבוש', 'ציוד', 'רשימת שירים', 'מחליף', 'הערות', 'עודכן בתאריך', 'שעת סיום', 'כתובת', 'סה"כ לגבייה', 'תאריך תשלום'];
 const RQ_HEAD = ['id בקשה', 'פעולה', 'id אירוע', 'שדה', 'ערך', 'הערה', 'סטטוס', 'טופל בתאריך', 'תשובת האפליקציה'];
-const RQ_HELP = ['דוגמה', 'הוספה / עדכון / מחיקה', 'בהוספה ריק — האפליקציה תכתוב כאן את ה-id', 'שם עמודה מלשונית "נתונים"', 'הערך החדש', 'הסבר קצר לאביחי', 'ממתין', '', 'לבקשה עם כמה שדות: כמה שורות עם אותו id בקשה'];
+const RQ_HELP = ['דוגמה', 'הוספה / עדכון / מחיקה', 'בהוספה ריק — האפליקציה תכתוב כאן את ה-id', 'שם עמודה מלשונית "נתונים"', 'הערך החדש', 'הסבר קצר לאבישי', 'ממתין', '', 'לבקשה עם כמה שדות: כמה שורות עם אותו id בקשה'];
 const VAT_TXT = { none: 'ללא', plus: '+ מע"מ', incl: 'כולל מע"מ' };
 const docsText = g => [hasInv(g) && ('חשבונית מס' + (g.invNumber ? ' ' + g.invNumber : '')), hasRec(g) && ('קבלה' + (g.docNumber ? ' ' + g.docNumber : '')), hasComb(g) && ('חשבונית מס/קבלה' + (g.docNumber ? ' ' + g.docNumber : ''))].filter(Boolean).join(' · ');
 const smBaseRow = (g, subs) => { const sub = g.subId && subs.find(x => x.id === g.subId);
@@ -2186,20 +2191,52 @@ function PayCheck({ list, onAnswer, onClose }) {
   <//>`;
 }
 
-function SecretaryInbox({ list, data, busy, onDecide, onClose }) {
+function SecretaryInbox({ list, handled, data, busy, onDecide, onShow, onMin, onClose }) {
   const ok = list.filter(q => !q.err);
-  return html`<${Modal} title=${'📋 המזכירה מבקשת (' + list.length + ')'} onClose=${onClose} wide>
-    ${list.length === 0 ? html`<${Empty}>אין בקשות ממתינות.<//>` : html`
+  return html`<${Modal} title=${'📋 המזכירה מבקשת' + (list.length ? ' (' + list.length + ')' : '')} onClose=${onClose} wide>
+    ${list.length === 0 && !handled.length ? html`<${Empty}>אין בקשות ממתינות.<//>` : html`
       ${ok.length > 0 && html`<button disabled=${busy} onClick=${() => onDecide(ok, true)} className="w-full rounded-3xl grad px-4 py-4 text-lg font-bold disabled:opacity-60">${busy ? '⏳ מבצע…' : '✓ אשר הכול' + (ok.length > 1 ? ' (' + ok.length + ')' : '')}</button>`}
-      <p className="mt-2 text-xs text-muted">שום דבר לא משתנה בלי אישור. לפני ביצוע נשמר גיבוי, ואחרי הביצוע הכול מתעדכן גם בגיליון וגם ביומן גוגל.</p>
+      ${list.length === 0 && html`<div className="rounded-3xl glass-soft p-4 text-center"><p className="text-lg font-bold text-ok">✓ הכול טופל</p><${Btn} className="mt-2" onClick=${onClose}>סגירה<//></div>`}
       <ul className="mt-3 space-y-2">${list.map(q => html`<li key=${q.id} className=${'rounded-2xl glass-soft p-3 ' + (q.err ? 'ring-1 ring-[var(--bad)]' : '')}>
         <p className=${'text-sm font-semibold ' + (q.err ? 'text-bad' : '')}>${rqSummary(q, data)}</p>
         ${q.note && html`<p className="mt-0.5 text-xs text-muted">💬 ${q.note}</p>`}
         <div className="mt-2 flex gap-2">
-          ${!q.err && html`<${Btn} disabled=${busy} onClick=${() => onDecide([q], true)}>✓ אישור<//>`}
+          ${!q.err && html`<${Btn} kind="grad" disabled=${busy} onClick=${() => onDecide([q], true)}>✓ אישור<//>`}
           <${Btn} disabled=${busy} onClick=${() => onDecide([q], false)}>✗ דחייה<//>
-        </div></li>`)}</ul>`}
+        </div></li>`)}</ul>
+      ${handled.length > 0 && html`<h3 className="mt-5 mb-2 text-sm font-semibold text-muted">טופלו עכשיו</h3>
+      <ul className="space-y-2">${handled.map(h => html`<li key=${h.id} className=${'flex items-center gap-2 rounded-2xl p-3 ' + (h.status === 'ok' ? 'glass-soft ring-1 ring-[var(--ok)]' : 'glass-soft opacity-70')}>
+        <span className="text-xl" aria-hidden="true">${h.status === 'ok' ? '✅' : h.status === 'rej' ? '✗' : '⚠️'}</span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">${h.text}</span>
+          <span className=${'block text-xs ' + (h.status === 'ok' ? 'text-ok' : 'text-muted')}>${h.status === 'ok' ? (h.date ? 'אושר ונכנס ליומן · ' + shortDate(h.date) : 'אושר') : h.status === 'rej' ? 'נדחה' : h.note}</span></span>
+        ${h.status === 'ok' && h.date && html`<button onClick=${() => onShow(h)} className="shrink-0 rounded-full grad px-3 py-1.5 text-xs font-bold">📅 הצג ביומן</button>`}
+      </li>`)}</ul>`}`}
+    ${(list.length > 0 || handled.length > 0) && html`<button onClick=${onMin} className="mt-4 w-full rounded-full glass-soft py-2 text-xs font-semibold text-muted">⌄ הקטן ותראה את היומן</button>`}
   <//>`;
+}
+
+/* ===== מגירת התראות בצד (כמו וואטסאפ): בקשות מהמזכירה, "שולם?", צריך מחליף ועוד ===== */
+function AlertsDrawer({ alerts, onClose, badgeAsk }) {
+  const n = alerts.reduce((s, a) => s + (a.count || 0), 0);
+  return ReactDOM.createPortal(html`<div className="fixed inset-0 z-50 flex justify-start bg-black/50 backdrop-blur-sm" onMouseDown=${e => e.target === e.currentTarget && onClose()}>
+    <aside role="dialog" aria-modal="true" aria-label="התראות" className="drawer-in flex h-full w-[88%] max-w-sm flex-col overflow-y-auto border-l border-[var(--glass-line)] shadow-2xl"
+      style=${{ background: 'color-mix(in srgb, var(--bg) 90%, #7c3aed 10%)', paddingTop: 'env(safe-area-inset-top, 0px)', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+      <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-[var(--glass-line)] px-4 py-3" style=${{ background: 'inherit' }}>
+        <h2 className="flex-1 text-xl font-bold">🔔 התראות${n ? html` <span className="mr-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-full px-1.5 text-sm font-bold text-white" style=${{ background: '#ef4444' }}>${n}</span>` : ''}</h2>
+        <button onClick=${onClose} aria-label="סגירה" className="h-9 w-9 rounded-full glass-soft text-xl leading-none">×</button>
+      </div>
+      <div className="flex-1 space-y-2 p-3">
+        ${alerts.length === 0 ? html`<p className="mt-10 text-center text-sm text-muted">אין התראות 🙌</p>` : alerts.map(a => html`<div key=${a.key} className=${'rounded-2xl p-3 ' + (a.count ? 'glass ring-1 ring-[#ef4444]/50' : 'glass-soft')}>
+          <button onClick=${a.go} disabled=${!a.go} className="flex w-full items-start gap-2 text-right">
+            <span className="text-xl leading-none" aria-hidden="true">${a.icon}</span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">${a.text}</span>${a.sub && html`<span className="block text-xs text-muted">${a.sub}</span>`}</span>
+            ${a.go && html`<span className="text-muted">‹</span>`}
+          </button>
+          ${a.actions && html`<div className="mt-2 grid gap-2" style=${{ gridTemplateColumns: 'repeat(' + a.actions.length + ', minmax(0,1fr))' }}>${a.actions.map((x, i) => html`<button key=${i} onClick=${x.on} className=${'rounded-xl px-2 py-2 text-xs font-bold ' + (x.main ? 'grad' : 'glass-soft')}>${x.label}</button>`)}</div>`}
+        </div>`)}
+      </div>
+      ${badgeAsk && html`<div className="border-t border-[var(--glass-line)] p-3"><button onClick=${badgeAsk} className="w-full rounded-2xl glass-soft px-3 py-2.5 text-xs font-semibold">🔴 להציג את מספר ההתראות על אייקון האפליקציה</button></div>`}
+    </aside></div>`, document.body);
 }
 
 function PayPanel({ gig, onPay, onDoc, onUnpay }) {
@@ -2268,7 +2305,7 @@ function GigDetails({ gig, sub, admin, book = [], update, hasSync, onEdit, onPay
 }
 
 /* ===== יומן ===== */
-function CalendarView({ gigs, subs = [], onOpen, onAdd, gsyncUI, admin, onPrepDone, todayTick, onAway }) {
+function CalendarView({ gigs, subs = [], onOpen, onAdd, gsyncUI, admin, onPrepDone, todayTick, onAway, focus }) {
   const [sheet, setSheet] = useState(null), [prepView, setPrepView] = useState(null);
   const [showLegend, setShowLegend] = useState(false);
   const t = todayISO();
@@ -2291,6 +2328,13 @@ function CalendarView({ gigs, subs = [], onOpen, onAdd, gsyncUI, admin, onPrepDo
   const curYM = t.slice(0, 7), viewYM = toISO(cursor).slice(0, 7), away = viewYM !== curYM;
   useEffect(() => { if (onAway) onAway(away); }, [away]);
   useEffect(() => { if (todayTick) goToday(); }, [todayTick]);
+  /* קפיצה לתאריך עם הבהוב (למשל אחרי אישור בקשה מהמזכירה) */
+  const [flash, setFlash] = useState(null);
+  useEffect(() => { if (!focus || !focus.date) return; const d = D(focus.date); setSlide(focus.date.slice(0, 7) > viewYM ? 1 : -1);
+    setCursor(new Date(d.getFullYear(), d.getMonth(), 1)); setSelected(focus.date); setFlash(focus.date);
+    const h = setTimeout(() => setFlash(null), 7000);
+    setTimeout(() => { const el = document.querySelector('[data-iso="' + focus.date + '"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 120);
+    return () => clearTimeout(h); }, [focus && focus.n]);
   const goToday = () => { setSlide(viewYM > curYM ? -1 : 1); const d = D(t); setCursor(new Date(d.getFullYear(), d.getMonth(), 1)); setSelected(t); setPing(true); setTimeout(() => setPing(false), 3200); };
   /* החלקה ימינה/שמאלה על היומן מעבירה חודש (כמו ביומן גוגל). בעברית: גרירה ימינה = החודש הבא */
   const swipe = useRef(null), gridRef = useRef(null);
@@ -2333,8 +2377,8 @@ function CalendarView({ gigs, subs = [], onOpen, onAdd, gsyncUI, admin, onPrepDo
             const isToday = iso === t, isSel = iso === selected;
             const tint = evs.length ? colorOf(evs.slice().sort(mineFirst)[0]).dot : null;
             return html`
-              <button key=${iso} onClick=${() => { setSelected(iso); (byDate[iso] || []).length ? setSheet(iso) : prepByDate[iso] ? setPrepView(prepByDate[iso][0]) : onAdd(iso); }} aria-label=${fmtDay(iso) + (evs.length ? ', ' + evs.length + ' אירועים' : '')}
-                className=${'relative flex flex-col items-stretch min-w-0 min-h-[3.9rem] sm:min-h-[6.5rem] rounded-xl sm:rounded-2xl p-1 sm:p-2 text-right transition border ' + (isToday && ping ? 'today-ping ' : '') + (evs.some(needsSub) ? 'needsub-cell ' : '')
+              <button key=${iso} data-iso=${iso} onClick=${() => { setSelected(iso); (byDate[iso] || []).length ? setSheet(iso) : prepByDate[iso] ? setPrepView(prepByDate[iso][0]) : onAdd(iso); }} aria-label=${fmtDay(iso) + (evs.length ? ', ' + evs.length + ' אירועים' : '')}
+                className=${'relative flex flex-col items-stretch min-w-0 min-h-[3.9rem] sm:min-h-[6.5rem] rounded-xl sm:rounded-2xl p-1 sm:p-2 text-right transition border ' + (isToday && ping ? 'today-ping ' : '') + (flash === iso ? 'focus-blink ' : '') + (evs.some(needsSub) ? 'needsub-cell ' : '')
                   + (isSel ? 'border-[var(--accent2)] ' : CFG.cellBoxes ? 'border-[var(--glass-line)] hover:border-[var(--accent2)] ' : 'border-transparent hover:border-[var(--glass-line)] ')
                   + (iso < t ? 'opacity-70 ' : '')}
                 style=${{ background: tint ? `linear-gradient(160deg, ${tint}50, ${tint}14 75%)` : (CFG.cellBoxes ? 'var(--glass)' : 'transparent') }}>
@@ -3557,6 +3601,9 @@ function App() {
   /* ===== גיליון המזכירה — סנכרון מלא בפתיחה ובכפתור; בדיקת בקשות כל 5 שניות כשהאפליקציה פתוחה ובכל חזרה אליה ===== */
   const [sec, setSec] = useState({ status: '', at: 0, error: '', list: [] });
   const [inboxOpen, setInboxOpen] = useState(false), [secBusy, setSecBusy] = useState(false);
+  const [inboxHandled, setInboxHandled] = useState([]), [inboxMin, setInboxMin] = useState(false), [calFocus, setCalFocus] = useState(null);
+  const closeInbox = () => { setInboxOpen(false); setInboxMin(false); setInboxHandled([]); };
+  const showOnCal = h => { if (!h || !h.date) return; JUST.id = h.gid; JUST.at = Date.now(); setTab('calendar'); setCalFocus({ date: h.date, gid: h.gid, n: Date.now() }); };
   const smLock = useRef(false), smSeen = useRef(new Set());
   /* חלון הבקשות קופץ לבד רק כשיש בקשה שעוד לא הוצגה (אם סגרת — לא יקפוץ שוב על אותן בקשות) */
   const smShowNew = pend => { pend.forEach(q => smSeen.current.add(q.id)); }; // המספר על הכפתור מתעדכן; החלון נפתח בלחיצה
@@ -3608,17 +3655,22 @@ function App() {
       if (approve) {
         try { await window.__studioBackups.snap(d, 'לפני בקשות מהמזכירה'); }
         catch (e) { setToast('⚠️ הגיבוי לפני השינוי נכשל — לא בוצע כלום. נסה שוב.'); return; }
-        qs.forEach(q => { try { const r = rqApply(d, q); d = r.data; doneIds.push(q.id); results.push({ rows: q.rows, status: 'בוצע', note: r.newId ? 'נוסף אירוע' : 'בוצע', newId: r.newId }); }
-          catch (e) { results.push({ rows: q.rows, status: 'נדחה', note: 'שגיאה: ' + e }); } });
+        const d0 = d, hs = [];
+        qs.forEach(q => { const text = rqSummary(q, d0);
+          try { const r = rqApply(d, q); d = r.data; doneIds.push(q.id); results.push({ rows: q.rows, status: 'בוצע', note: r.newId ? 'נוסף אירוע' : 'בוצע', newId: r.newId });
+            const gid = r.newId || (q.kind !== 'del' && q.ids[0]) || '', g = gid && d.gigs.find(x => x.id === gid);
+            hs.push({ id: q.id, text, status: 'ok', gid, date: g ? g.date : '' }); }
+          catch (e) { results.push({ rows: q.rows, status: 'נדחה', note: 'שגיאה: ' + e }); hs.push({ id: q.id, text, status: 'err', note: 'שגיאה: ' + e }); } });
+        setInboxHandled(l => hs.concat(l));
+        const last = hs.filter(h => h.status === 'ok' && h.date).pop(); if (last) setTimeout(() => showOnCal(last), 50);
         if (doneIds.length) { d = Object.assign({}, d, { config: Object.assign({}, d.config, { rqDone: (((d.config || {}).rqDone) || []).concat(doneIds).slice(-500) }) }); dataRef.current = d; setData(d); }
-      } else results = qs.map(q => ({ rows: q.rows, status: 'נדחה', note: 'נדחה על ידי אביחי' }));
+      } else { results = qs.map(q => ({ rows: q.rows, status: 'נדחה', note: 'נדחה על ידי אבישי' })); const d0 = d; setInboxHandled(l => qs.map(q => ({ id: q.id, text: rqSummary(q, d0), status: 'rej' })).concat(l)); }
       setSec(s => Object.assign({}, s, { list: s.list.filter(x => !qs.some(y => y.id === x.id)) }));
       try { await smMark(results); await secWriteData(d); }
       catch (e) { setToast('⚠️ ' + (approve ? 'בוצע באפליקציה, אבל ' : '') + 'הגיליון לא עודכן: ' + smErrText(e)); return; }
       const ok = results.filter(r => r.status === 'בוצע').length, bad = results.length - ok;
       setToast(approve ? '📋 בוצעו ' + ok + ' בקשות' + (bad ? ' · ' + bad + ' נכשלו' : '') + ' · נשמר גיבוי' : '📋 נדחו ' + results.length + ' בקשות');
-      if (approve && ok) { setTimeout(() => celebrate('gig'), 120); setTimeout(() => runSyncRef.current && runSyncRef.current(), 700); } // ישר גם ליומן גוגל
-      if (!sec.list.some(x => !qs.some(y => y.id === x.id))) setInboxOpen(false);
+      if (approve && ok) { setTimeout(() => celebrate('gig'), 120); if (window.__gcalReady && window.__gcalReady()) setTimeout(() => runSyncRef.current && runSyncRef.current(), 700); } // ישר גם ליומן גוגל (רק אם מחובר — בלי לצאת מהמסך)
     } finally { setSecBusy(false); }
   };
   /* בפתיחה: אחרי שהנתונים נטענו. אחרי חזרה מאישור גוגל — ממשיך לבד */
@@ -3705,18 +3757,12 @@ function App() {
     if (!lastSync || payQShown.current) return;
     const skip = new Set(); sec.list.forEach(q => (q.ids || []).forEach(x => skip.add(x)));
     const l = payCheckList(gigs, data.config, skip);
-    if (l.length) { payQShown.current = true; setPayQ(l); }
+    payQShown.current = true; // "שולם?" מוצג עכשיו במגירת ההתראות
   }, [!!lastSync, sec.at]);
-  const payAnswer = (g, method) => {
-    if (method) { update(g.id, Object.assign({ paidDate: todayISO(), method }, method === 'מזומן' ? cashNoVat(g) : {})); setToast('💰 ' + (g.client || autoTitle(g)) + ' — שולם ב' + method); setTimeout(() => celebrate('paid'), 120); }
-    else { setData(d => Object.assign({}, d, { config: Object.assign({}, d.config, { payAsk: Object.assign({}, ((d.config || {}).payAsk) || {}, { [g.id]: todayISO() }) }) })); setToast('⏳ נשאר ממתין לתשלום'); }
-    setPayQ(l => { const n = (l || []).filter(x => x.id !== g.id); return n.length ? n : null; });
-    setTimeout(() => window.__secSyncSilent && window.__secSyncSilent(), 1500);
-  };
   const smBtn = window.SM_SHEET_ID ? html`
-      <button onClick=${() => smN ? setInboxOpen(true) : secSync(true)} disabled=${sec.status === 'working'} aria-label=${smN ? smN + ' בקשות מהמזכירה מחכות' : 'סנכרון מזכירה'}
+      <button onClick=${() => smN ? (setInboxOpen(true), setInboxMin(false)) : secSync(true)} disabled=${sec.status === 'working'} aria-label=${smN ? smN + ' בקשות מהמזכירה מחכות' : 'סנכרון מזכירה'}
         className=${'relative flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ' + (smN ? 'grad' : sec.status === 'error' ? 'glass-soft text-bad' : sec.status === 'need' && sec.at ? 'glass-soft text-warn' : 'glass-soft text-muted')}>
-        ${sec.status === 'working' ? '📋 מסנכרן…' : sec.status === 'error' && !smN ? '📋 מזכירה ⚠️' : sec.status === 'need' && sec.at && !smN ? '📋 מזכירה · לחיבור' : '📋 סנכרון מזכירה'}
+        ${sec.status === 'working' ? '📋 מסנכרן…' : smN ? '📋 המזכירה מבקשת' : sec.status === 'error' ? '📋 מזכירה ⚠️' : sec.status === 'need' && sec.at ? '📋 מזכירה · לחיבור' : '📋 סנכרון מזכירה'}
         ${smN > 0 && html`<span className="absolute -top-1.5 -left-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none text-white" style=${{ background: '#ef4444', boxShadow: '0 0 0 2px var(--bg, #fff)' }}>${smN}</span>`}
       </button>` : null;
   const gsyncUI = (mcpOk && gigs.length > 0) || smBtn ? html`
@@ -3737,6 +3783,29 @@ function App() {
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem('studio-theme') || ''; } catch (e) { return ''; } });
   const dl = useRef(null);
   const [unlocked, setUnlocked] = useState(false);
+  /* ===== התראות: מגירה בצד + עיגול אדום בכותרת ועל אייקון האפליקציה ===== */
+  const [alertsOpen, setAlertsOpen] = useState(false), alertsAuto = useRef(false);
+  const alerts = useMemo(() => {
+    const out = [], t0 = todayISO(), skip = new Set(); sec.list.forEach(q => (q.ids || []).forEach(x => skip.add(x)));
+    if (smN) out.push({ key: 'rq', icon: '📋', count: smN, text: 'המזכירה מבקשת ' + (smN === 1 ? 'בקשה אחת' : smN + ' בקשות'), sub: 'לחץ לאישור או דחייה', go: () => { setAlertsOpen(false); setInboxOpen(true); setInboxMin(false); } });
+    if (window.SM_SHEET_ID && (sec.status === 'need' && sec.at || sec.status === 'error')) out.push({ key: 'sh', icon: '🔌', count: 1, text: sec.status === 'error' ? 'החיבור למזכירה נכשל' : 'החיבור למזכירה פג', sub: sec.status === 'error' ? sec.error : 'לחץ לחיבור מחדש', go: () => { setAlertsOpen(false); secSync(true); } });
+    if (unlocked) payCheckList(gigs, data.config, skip).forEach(g => out.push({ key: 'pay' + g.id, icon: '💰', count: 1, text: 'שולם? ' + shortDate(g.date) + ' ' + gigLine(g), sub: money(amt(g)),
+      actions: [{ label: '💵 מזומן', main: 1, on: () => payAnswer(g, 'מזומן') }, { label: '🏦 העברה', main: 1, on: () => payAnswer(g, 'העברה בנקאית') }, { label: '❌ עוד לא', on: () => payAnswer(g, '') }] }));
+    gigs.filter(g => needsSub(g) && g.date <= addDays(t0, 30)).sort((a, b) => a.date.localeCompare(b.date)).forEach(g => out.push({ key: 'ns' + g.id, icon: '🚨', count: 1, text: 'צריך מחליף: ' + gigLine(g), sub: fmtDay(g.date), go: () => { setAlertsOpen(false); setOpenId(g.id); } }));
+    if (mcpOk && gPending) out.push({ key: 'gs', icon: '📅', count: 0, text: gPending + ' שינויים מחכים לסנכרון ליומן גוגל', go: () => { setAlertsOpen(false); runSync(); } });
+    if (unlocked) { const late = gigs.filter(g => isOwed(g) && payStatus(g) === 'באיחור'); if (late.length) out.push({ key: 'late', icon: '⏰', count: 0, text: late.length + ' אירועים באיחור בתשלום', sub: money(late.reduce((x, g) => x + amt(g), 0)), go: () => { setAlertsOpen(false); drill('באיחור בתשלום', late, { sort: 'due' }); } }); }
+    return out;
+  }, [sec, gigs, data.config, unlocked, mcpOk, gPending]);
+  const alertN = alerts.reduce((x, a) => x + (a.count || 0), 0);
+  useEffect(() => { try { if (navigator.setAppBadge) { if (alertN) navigator.setAppBadge(alertN).catch(() => {}); else navigator.clearAppBadge().catch(() => {}); } } catch (e) {} }, [alertN]);
+  const badgeAsk = typeof Notification !== 'undefined' && navigator.setAppBadge && Notification.permission === 'default'
+    ? () => Notification.requestPermission().then(r => { setToast(r === 'granted' ? '🔴 מעכשיו יופיע מספר על אייקון האפליקציה' : 'לא אושר — אפשר להפעיל בהגדרות הטלפון'); try { if (r === 'granted' && alertN) navigator.setAppBadge(alertN); } catch (e) {} }) : null;
+  const payAnswer = (g, method) => {
+    if (method) { update(g.id, Object.assign({ paidDate: todayISO(), method }, method === 'מזומן' ? cashNoVat(g) : {})); setToast('💰 ' + (g.client || autoTitle(g)) + ' — שולם ב' + method); setTimeout(() => celebrate('paid'), 120); }
+    else { setData(d => Object.assign({}, d, { config: Object.assign({}, d.config, { payAsk: Object.assign({}, ((d.config || {}).payAsk) || {}, { [g.id]: todayISO() }) }) })); setToast('⏳ נשאר ממתין לתשלום'); }
+    setPayQ(l => { const n = (l || []).filter(x => x.id !== g.id); return n.length ? n : null; });
+    setTimeout(() => window.__secSyncSilent && window.__secSyncSilent(), 1500);
+  };
   useEffect(() => {
     const r = document.documentElement.style;
     CFG.accent.forEach((c, i) => r.setProperty('--accent' + (i + 1), c));
@@ -3761,7 +3830,7 @@ function App() {
   /* חד־פעמי: ההסכם עם סעדה (הצעת מחיר 08.10.2026) */
   useEffect(() => {
     if (mode !== 'account' || !lastSync || (data.config || {}).seedSaeda2) return; // רק אחרי שהנתונים מהענן נטענו (אחרת הטעינה דורסת)
-    const isS = x => ['סעדה', 'אביחי סעדה'].includes(cleanName(x.name));
+    const isS = x => ['סעדה', 'אבישי סעדה'].includes(cleanName(x.name));
     if (!(data.clients || []).some(isS)) return;
     setData(d => Object.assign({}, d, { config: Object.assign({}, d.config, { seedSaeda1: 1, seedSaeda2: 1 }), clients: d.clients.map(x => !isS(x) ? x : Object.assign({}, x, { vat: 'plus',
       travel: (x.travel || []).length ? x.travel : [{ area: 'קריית גת', to: 'נתניה', toIncl: true, fee: 0 }, { area: 'נתניה', to: 'חדרה', fee: 300 }, { area: 'חדרה', to: 'חיפה', fee: 400 }, { area: 'חיפה', fee: 600 }],
@@ -3771,6 +3840,8 @@ function App() {
   }, [mode, lastSync, data.clients && data.clients.length]);
   const lockOn = !!(data.admin && data.admin.hash) && (data.config || {}).appLock !== false;
   const [appLocked, setAppLocked] = useState(() => { try { return Date.now() - (Number(sessionStorage.getItem(LOCK_KEY)) || 0) > 10 * 60000; } catch (e) { return true; } });
+  /* בכניסה לאפליקציה: אם יש התראות חשובות — המגירה נפתחת לבד פעם אחת */
+  useEffect(() => { if (alertsAuto.current || !lastSync || !alertN || (lockOn && appLocked)) return; const h = setTimeout(() => { alertsAuto.current = true; setAlertsOpen(true); }, 1500); return () => clearTimeout(h); }, [!!lastSync, alertN, lockOn, appLocked]);
   useEffect(() => { const f = () => { try {
       if (document.visibilityState === 'hidden') sessionStorage.setItem(LOCK_KEY, String(Date.now()));
       else if (Date.now() - (Number(sessionStorage.getItem(LOCK_KEY)) || 0) > 10 * 60000) setAppLocked(true);
@@ -3969,6 +4040,8 @@ function App() {
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" title=${syncText} aria-label=${syncText} style=${{ background: mode === 'account' && saveState !== 'error' ? 'var(--ok)' : 'var(--warn)' }}></span>
           </h1>
           ${sampleOk && html`<button onClick=${() => unlocked ? setSecOpen(true) : setQuickOpen(true)} aria-label=${unlocked ? 'המזכירה' : 'הוספה מהירה במשפט'} title=${unlocked ? 'המזכירה' : 'הוספה מהירה'} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full glass-soft text-base hover:bg-[var(--glass-2)]">${unlocked ? '🎙️' : '✨'}</button>`}
+          <button onClick=${() => setAlertsOpen(true)} aria-label=${alertN ? alertN + ' התראות' : 'התראות'} className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full glass-soft text-lg hover:bg-[var(--glass-2)]">🔔
+            ${alertN > 0 && html`<span className="absolute -top-1 -left-1 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none text-white" style=${{ background: '#ef4444', boxShadow: '0 0 0 2px var(--bg, #fff)' }}>${alertN > 99 ? '99+' : alertN}</span>`}</button>
           <${Btn} kind="grad" onClick=${() => setEditing(blankGig())}>+ אירוע<//>
           <${AccountMenu} />
         </div>
@@ -4005,7 +4078,7 @@ function App() {
                 <button onClick=${() => doneSession(g, i)} className="rounded-full grad px-3 py-1 text-xs font-bold">✓ בוצע</button></li>`)}
               ${due.map(x => html`<li key=${x.id} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1">${x.text}<span className="block text-xs text-muted">${x.date < t0 ? fmtDay(x.date) : 'היום'}${x.time ? ' · ' + x.time : ''}</span></span>
               <button onClick=${() => onTodo(x.id, 'done')} className="rounded-full grad px-3 py-1 text-xs font-bold">✓ בוצע</button></li>`)}</ul></div>`; })()}
-          ${tab === 'calendar' && html`<${CalendarView} gigs=${gigs} subs=${subs} admin=${unlocked} gsyncUI=${gsyncUI} onOpen=${setOpenId} onAdd=${d => setEditing(blankGig(d))} todayTick=${todayTick} onAway=${setCalAway} onPrepDone=${(g, i, done) => update(g.id, { prep: Object.assign({}, g.prep, { sessions: g.prep.sessions.map((s, j) => j === i ? Object.assign({}, s, { done }) : s) }) })} />
+          ${tab === 'calendar' && html`<${CalendarView} focus=${calFocus} gigs=${gigs} subs=${subs} admin=${unlocked} gsyncUI=${gsyncUI} onOpen=${setOpenId} onAdd=${d => setEditing(blankGig(d))} todayTick=${todayTick} onAway=${setCalAway} onPrepDone=${(g, i, done) => update(g.id, { prep: Object.assign({}, g.prep, { sessions: g.prep.sessions.map((s, j) => j === i ? Object.assign({}, s, { done }) : s) }) })} />
             ${unlocked && html`<${QuickStats} gigs=${gigs} go=${setTab} />`}`}
           ${tab === 'list' && html`<${GigList} gigs=${gigs} subs=${subs} onOpen=${setOpenId} admin=${unlocked} />`}
           ${tab === 'clients' && html`<${Clients} book=${book} admin=${false} gigs=${gigs} clients=${clients} setClients=${setClients} onRename=${(o, n) => setGigs(l => l.map(g => sameName(g.client, o) ? Object.assign({}, g, { client: n }) : g))} onOpen=${setOpenId} />`}
@@ -4077,7 +4150,13 @@ function App() {
       ${lockOn && appLocked && html`<${AppLock} admin=${data.admin} pin=${(data.config || {}).pin} onOk=${() => appUnlocked(data.admin.hash)} onSetPin=${pin => setData(d => Object.assign({}, d, { config: Object.assign({}, d.config, { pin }) }))} />`}
       ${login && html`<${AdminLogin} adminData=${data.admin} mode=${login} onSuccess=${onLoggedIn} onSetPassword=${onSetPassword} onClose=${() => setLogin(null)} />`}
       ${payQ && !(lockOn && appLocked) && html`<${PayCheck} list=${payQ} onAnswer=${payAnswer} onClose=${() => setPayQ(null)} />`}
-      ${inboxOpen && html`<${SecretaryInbox} list=${sec.list} data=${data} busy=${secBusy} onDecide=${secDecide} onClose=${() => setInboxOpen(false)} />`}
+      ${inboxOpen && !inboxMin && html`<${SecretaryInbox} list=${sec.list} handled=${inboxHandled} data=${data} busy=${secBusy} onDecide=${secDecide} onShow=${h => { setInboxMin(true); showOnCal(h); }} onMin=${() => setInboxMin(true)} onClose=${closeInbox} />`}
+      ${inboxOpen && inboxMin && html`<div className="fixed inset-x-0 z-40 flex justify-center px-4" style=${{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 6rem)' }}>
+        <button onClick=${() => setInboxMin(false)} className="pop relative flex items-center gap-2 whitespace-nowrap rounded-full grad px-5 py-3 text-sm font-bold shadow-2xl">📋 ${sec.list.length ? sec.list.length + ' בקשות ממתינות' : 'הכול טופל ✓'} · חזרה ⌃
+          ${sec.list.length > 0 && html`<span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-bold text-white" style=${{ background: '#ef4444', boxShadow: '0 0 0 2px var(--bg, #fff)' }}>${sec.list.length}</span>`}</button>
+        <button onClick=${closeInbox} aria-label="סגירת המזכירה" className="mr-2 h-11 w-11 rounded-full glass text-lg shadow-xl">×</button>
+      </div>`}
+      ${alertsOpen && html`<${AlertsDrawer} alerts=${alerts} badgeAsk=${badgeAsk} onClose=${() => setAlertsOpen(false)} />`}
       ${histOpen && html`<${Modal} title="מכונת הזמן — חזרה אחורה" onClose=${() => setHistOpen(false)}>
         <p className="text-sm text-muted">כל מה ששינית מאז שפתחת את האפליקציה. אפשר לבטל את הפעולה האחרונה, או לחזור לכל נקודה קודמת.</p>
         ${history.length === 0 ? html`<div className="mt-4 rounded-2xl glass-soft p-4 text-sm">

@@ -54,6 +54,13 @@ End commit messages with the attribution lines the session gives you.
   request id = one request. Pending (status empty/ממתין) are shown in `SecretaryInbox`; only on approval: cloud backup
   (`__studioBackups.snap`, slots backup-pre-0..9) → `rqApply` → status בוצע / נדחה. Executed ids kept in `config.rqDone`.
 - New gig fields: `dress` (קוד לבוש), `production` (הפקה), `setlist` (רשימת שירים).
+- Secretary inbox stays open after approve/reject: handled items move to "טופלו עכשיו" (✅ "אושר ונכנס ליומן"), the calendar behind
+  jumps to the gig's month with a red blink (`CalendarView` prop `focus` → `.focus-blink`), "📅 הצג ביומן" / "⌄ הקטן" minimize the inbox to a
+  floating pill (tap = back). Calendar sync after approval runs only if already connected (`window.__gcalReady()`), never redirects.
+- Alerts: 🔔 in the header with a red count, `AlertsDrawer` side panel (opens by itself once per app open when there are counted alerts):
+  secretary requests, 🔌 sheet connection, 💰 "שולם?" (buttons inline, admin only), 🚨 needs sub (30 days) are counted; 📅 pending calendar
+  sync and ⏰ overdue payments are listed but not counted. Same count → `navigator.setAppBadge` (home-screen icon; iOS needs notification
+  permission — button at the drawer bottom; updates only while the app runs). The "שולם?" auto-popup was replaced by the drawer.
 - "💰 שולם?" popup (`PayCheck`): on app open, gigs from the last 2 days (today only after its end time) with fee > 0, not paid,
   not in `config.payAsk`, not in a pending secretary request → 💵 מזומן / 🏦 העברה (paidDate=today + method) / ❌ עוד לא (payAsk[id]).
   The main secretary also asks at 23:00 in chat (scheduled task) and writes the answer as a request in "בקשות" for approval.

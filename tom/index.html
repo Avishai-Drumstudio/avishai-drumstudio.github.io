@@ -211,7 +211,7 @@ button{font:inherit;color:inherit}
     <div class="ft">תום מנהל אותם ומביא לך רק מה שחשוב</div>
   </button>
 </main>
-<div style="text-align:center;font-size:11px;opacity:.35;margin:14px 0 0">תום · גרסה 15</div>
+<div style="text-align:center;font-size:11px;opacity:.35;margin:14px 0 0">תום · גרסה 16</div>
 <nav class="dock">
   <button class="k" data-q="task">✓ משימה</button>
   <button class="t" data-q="tom">🎤 דבר עם תום</button>
@@ -291,7 +291,7 @@ button{font:inherit;color:inherit}
  <div class="cl" id="cl"></div>
  <div class="sug" id="sug"><button>📅 מה יש לי היום?</button><button>💰 מי חייב לי?</button><button>🗓️ מה מחר?</button><button>✅ המשימות שלי</button><button>📊 איך התקציב?</button></div>
  <div class="rpl" id="rpl" hidden><div><b>↩️ תגובה להודעה של תום</b><span id="rplt"></span></div><button id="rplx" aria-label="ביטול">✕</button></div>
- <div class="cbar"><label class="cbtn" title="קובץ"><input type="file" id="cfile" hidden>📎</label><label class="cbtn" title="צלם קבלה"><input type="file" accept="image/*" capture="environment" id="cpic" hidden>📷</label><textarea id="cin" rows="1" placeholder="הודעה לתום"></textarea><button class="cbtn mic" id="cmic" aria-label="הקלטה">🎤</button><button class="cbtn snd" id="csnd" aria-label="שלח" hidden>➤</button></div>
+ <div class="cbar"><label class="cbtn" title="קובץ"><input type="file" id="cfile" hidden>📎</label><label class="cbtn" title="צלם קבלה"><input type="file" accept="image/*" capture="environment" id="cpic" hidden>📷</label><textarea id="cin" rows="1" placeholder="הודעה לתום"></textarea><button class="cbtn" id="cclaude" aria-label="שלח לקלוד" title="שלח לקלוד" hidden>🧠</button><button class="cbtn mic" id="cmic" aria-label="הקלטה">🎤</button><button class="cbtn snd" id="csnd" aria-label="שלח" hidden>➤</button></div>
 </section>
 <div class="recb" id="recbar" hidden><span class="dot"></span><span id="rect">0:00</span><b>מקליט… לחץ לשליחה</b><button id="recx">ביטול</button></div>
 <div class="ptr" id="ptr">↻</div>
@@ -439,7 +439,8 @@ function settle(){FEED=FEED.filter(x=>!x.local)}
 function chatSend(t){t=(t||'').trim();if(!t)return;if(REPLY){t='↩️ «'+REPLY.replace(/\n+/g,' ').slice(0,160)+'»\n'+t;setReply(null)}localMsg(t);api({a:'chat',text:t,since:lastId()},r=>{settle();merge(r.items);waiting=0;drawFeed();markSeen();setTimeout(load,1000)},()=>{waiting=0;drawFeed()})}
 const cin=$('#cin');
 $('#sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)chatSend(b.textContent.replace(/^\S+\s/,''))});
-cin.addEventListener('input',()=>{$('#sug').classList.toggle('hide',!!cin.value.trim());cin.style.height='auto';cin.style.height=Math.min(cin.scrollHeight,120)+'px';const has=!!cin.value.trim();$('#csnd').hidden=!has;$('#cmic').hidden=has});
+cin.addEventListener('input',()=>{$('#sug').classList.toggle('hide',!!cin.value.trim());cin.style.height='auto';cin.style.height=Math.min(cin.scrollHeight,120)+'px';const has=!!cin.value.trim();$('#csnd').hidden=!has;$('#cclaude').hidden=!has;$('#cmic').hidden=has});
+$('#cclaude').onclick=()=>{const t=cin.value.trim();if(!t){toast('כתוב קודם מה לשאול את קלוד 🧠');return}cin.value='';cin.dispatchEvent(new Event('input'));localMsg('🧠 '+t);api({a:'to_claude',text:t,since:lastId()},r=>{settle();merge(r.items);waiting=0;drawFeed();markSeen();setTimeout(load,1000)},()=>{waiting=0;drawFeed()})};
 $('#csnd').onclick=()=>{const t=cin.value;cin.value='';cin.dispatchEvent(new Event('input'));chatSend(t)};
 cin.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('#csnd').click()}});
 cl.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;USED[b.parentNode.dataset.mid]=b.dataset.cb;store.set('used',JSON.stringify(USED));b.parentNode.classList.add('used');burst(e.clientX,e.clientY,30);waiting=1;drawFeed();
@@ -450,7 +451,7 @@ function awaitReply(){let n=0;const t=setInterval(()=>{n++;pull(()=>{if(!waiting
 let rec=null,chunks=[],recT=0,recI=null;
 $('#cmic').onclick=async()=>{try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mt=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':'audio/webm';
  rec=new MediaRecorder(st,{mimeType:mt});chunks=[];rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(recI);$('#recbar').hidden=true;if(rec._x)return;
-  const bl=new Blob(chunks,{type:mt});const fr=new FileReader();fr.onload=()=>{localMsg('🎤 הקלטה');post({a:'voice',mime:mt.split(';')[0],b64:fr.result.split(',')[1]}).then(awaitReply,awaitReply)};fr.readAsDataURL(bl)};
+  const bl=new Blob(chunks,{type:mt});if(bl.size<1500||Date.now()-recT<700){toast('🎤 ההקלטה קצרה מדי, נסה שוב');return}const fr=new FileReader();fr.onload=()=>{localMsg('🎤 הקלטה');post({a:'voice',mime:mt.split(';')[0],b64:fr.result.split(',')[1]}).then(awaitReply,awaitReply)};fr.readAsDataURL(bl)};
  rec.start();recT=Date.now();$('#recbar').hidden=false;recI=setInterval(()=>{const s=Math.floor((Date.now()-recT)/1000);$('#rect').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},250)}catch(e){toast('⚠️ אין גישה למיקרופון')}};
 $('#recbar').onclick=e=>{if(!rec)return;if(e.target.id==='recx')rec._x=1;rec.stop()};
 /* תמונה / קבלה */

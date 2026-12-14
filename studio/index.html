@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://www.gstatic.com"><link rel="preconnect" href="https://firestore.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=03d7217c-2" onerror="if(!this.dataset.r){this.dataset.r=1;this.href='app.css?r='+Date.now()}">
+<link rel="stylesheet" href="app.css?v=d6058fb4" onerror="if(!this.dataset.r){this.dataset.r=1;this.href='app.css?r='+Date.now()}">
 <style>
 :root {
   --bg: #140d2b; --glow-pct: 100%;
@@ -176,7 +176,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261214235925';
+window.STUDIO_VERSION = '20261215001323';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -2192,14 +2192,21 @@ function PayCheck({ list, onAnswer, onClose }) {
 }
 
 function SecretaryInbox({ list, handled, data, busy, onDecide, onShow, onMin, onClose }) {
-  const ok = list.filter(q => !q.err);
+  const ok = list.filter(q => !q.err), [open, setOpen] = useState(null);
   return html`<${Modal} title=${'📋 המזכירה מבקשת' + (list.length ? ' (' + list.length + ')' : '')} onClose=${onClose} wide>
     ${list.length === 0 && !handled.length ? html`<${Empty}>אין בקשות ממתינות.<//>` : html`
       ${ok.length > 0 && html`<button disabled=${busy} onClick=${() => onDecide(ok, true)} className="w-full rounded-3xl grad px-4 py-4 text-lg font-bold disabled:opacity-60">${busy ? '⏳ מבצע…' : '✓ אשר הכול' + (ok.length > 1 ? ' (' + ok.length + ')' : '')}</button>`}
       ${list.length === 0 && html`<div className="rounded-3xl glass-soft p-4 text-center"><p className="text-lg font-bold text-ok">✓ הכול טופל</p><${Btn} className="mt-2" onClick=${onClose}>סגירה<//></div>`}
       <ul className="mt-3 space-y-2">${list.map(q => html`<li key=${q.id} className=${'rounded-2xl glass-soft p-3 ' + (q.err ? 'ring-1 ring-[var(--bad)]' : '')}>
-        <p className=${'text-sm font-semibold ' + (q.err ? 'text-bad' : '')}>${rqSummary(q, data)}</p>
+        <button onClick=${() => setOpen(o => o === q.id ? null : q.id)} aria-expanded=${open === q.id} className="flex w-full items-start gap-2 text-right">
+          <span className=${'min-w-0 flex-1 text-sm font-semibold ' + (q.err ? 'text-bad' : '')}>${rqSummary(q, data)}</span>
+          <span className=${'shrink-0 text-muted transition ' + (open === q.id ? 'rotate-90' : '')} aria-hidden="true">‹</span></button>
         ${q.note && html`<p className="mt-0.5 text-xs text-muted">💬 ${q.note}</p>`}
+        ${open === q.id && !q.err && html`<dl className="mt-2 space-y-1 rounded-xl bg-[var(--glass-2)] p-2.5 text-xs">
+          ${(q.kind === 'add' && q.preview.gig ? [['תאריך', '', fmtDay(q.preview.gig.date)], ['שעות', '', (q.preview.gig.start || '') + (q.preview.gig.end ? ' עד ' + q.preview.gig.end : '')], ['סוג', '', q.preview.gig.type], ['לקוח/זוג', '', q.preview.gig.client], ['מקום', '', q.preview.gig.venue], ['מחיר', '', feeLine(q.preview.gig) || '—']].concat(q.preview.changes.filter(c => !['תאריך', 'סוג', 'לקוח/זוג', 'מקום', 'מחיר', 'מע"מ', 'שעת התחלה', 'שעת סיום'].includes(c[0]))) : q.preview.changes)
+            .filter(c => c[2] || c[1]).map((c, i) => html`<div key=${i} className="flex gap-2"><dt className="w-20 shrink-0 text-muted">${c[0]}</dt><dd className="min-w-0 flex-1">${c[1] ? html`<s className="text-muted">${c[1]}</s> ← ` : ''}<b>${c[2] || '—'}</b></dd></div>`)}
+          <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted">מזהה</dt><dd className="ltr text-muted">${q.id}</dd></div>
+        </dl>`}
         <div className="mt-2 flex gap-2">
           ${!q.err && html`<${Btn} kind="grad" disabled=${busy} onClick=${() => onDecide([q], true)}>✓ אישור<//>`}
           <${Btn} disabled=${busy} onClick=${() => onDecide([q], false)}>✗ דחייה<//>
@@ -3615,7 +3622,7 @@ function App() {
     try {
       const d = dataRef.current, list = rqParse(await smReadRequests(), d);
       const stale = list.filter(q => q.done); if (stale.length) await smMark(stale.map(q => ({ rows: q.rows, status: 'בוצע', note: 'בוצע קודם' })));
-      const pend = list.filter(q => !q.done);
+      const pend = list.filter(q => !q.done && !smGone.current.has(q.id));
       setSec(s => Object.assign({}, s, { status: 'ok', at: Date.now(), error: '', list: pend })); smShowNew(pend);
       secAuto(pend);
     } catch (e) { setSec(s => Object.assign({}, s, { status: e && e.code === 'no_token' ? 'need' : 'error', at: Date.now(), error: smErrText(e) })); }
@@ -3636,7 +3643,7 @@ function App() {
       const d = dataRef.current, list = rqParse(await smReadRequests(), d);
       const stale = list.filter(q => q.done); // כבר בוצעו בעבר אבל הגיליון לא סומן (למשל נפל האינטרנט באמצע)
       if (stale.length) await smMark(stale.map(q => ({ rows: q.rows, status: 'בוצע', note: 'בוצע קודם' })));
-      const pend = list.filter(q => !q.done);
+      const pend = list.filter(q => !q.done && !smGone.current.has(q.id));
       await secWriteData(d);
       setSec({ status: 'ok', at: Date.now(), error: '', list: pend }); secAuto(pend);
       if (pend.length && manual) { pend.forEach(q => smSeen.current.add(q.id)); setInboxOpen(true); }
@@ -3651,6 +3658,7 @@ function App() {
   window.__secSyncSilent = () => secSync(false);
   /* בקשות שאבישי כבר אישר אצל תום (סטטוס "מאושר") — מתבצעות לבד, עם גיבוי לפני */
   const secAuto = pend => { const a = pend.filter(q => q.auto && !q.err); if (a.length) setTimeout(() => secDecideRef.current(a, true, true), 0); };
+  const smQ = useRef(Promise.resolve()), smGone = useRef(new Set());
   const secDecide = async (qs, approve, silent) => {
     if (secBusyRef.current) return; secBusyRef.current = true; setSecBusy(true);
     try {
@@ -3668,9 +3676,11 @@ function App() {
         const last = hs.filter(h => h.status === 'ok' && h.date).pop(); if (last) setTimeout(() => showOnCal(last), 50); }
         if (doneIds.length) { d = Object.assign({}, d, { config: Object.assign({}, d.config, { rqDone: (((d.config || {}).rqDone) || []).concat(doneIds).slice(-500) }) }); dataRef.current = d; setData(d); }
       } else { results = qs.map(q => ({ rows: q.rows, status: 'נדחה', note: 'נדחה על ידי אבישי' })); const d0 = d; setInboxHandled(l => qs.map(q => ({ id: q.id, text: rqSummary(q, d0), status: 'rej' })).concat(l)); }
+      qs.forEach(q => smGone.current.add(q.id));
       setSec(s => Object.assign({}, s, { list: s.list.filter(x => !qs.some(y => y.id === x.id)) }));
-      try { await smMark(results); await secWriteData(d); }
-      catch (e) { setToast('⚠️ ' + (approve ? 'בוצע באפליקציה, אבל ' : '') + 'הגיליון לא עודכן: ' + smErrText(e)); return; }
+      /* עדכון הגיליון ברקע בתור — כדי שאפשר יהיה ללחוץ מיד על הבקשה הבאה */
+      smQ.current = smQ.current.then(() => smMark(results)).then(() => secWriteData(dataRef.current))
+        .catch(e => setToast('⚠️ ' + (approve ? 'בוצע באפליקציה, אבל ' : '') + 'הגיליון לא עודכן: ' + smErrText(e)));
       const ok = results.filter(r => r.status === 'בוצע').length, bad = results.length - ok;
       setToast(silent ? '🤖 תום עדכן ' + ok + ' שינויים שאישרת' + (bad ? ' · ' + bad + ' נכשלו' : '') : approve ? '📋 בוצעו ' + ok + ' בקשות' + (bad ? ' · ' + bad + ' נכשלו' : '') + ' · נשמר גיבוי' : '📋 נדחו ' + results.length + ' בקשות');
       if (approve && ok) { if (!silent) setTimeout(() => celebrate('gig'), 120); if (window.__gcalReady && window.__gcalReady()) setTimeout(() => runSyncRef.current && runSyncRef.current(), 700); } // ישר גם ליומן גוגל (רק אם מחובר — בלי לצאת מהמסך)

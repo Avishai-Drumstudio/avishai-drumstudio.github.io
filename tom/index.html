@@ -211,7 +211,7 @@ button{font:inherit;color:inherit}
     <div class="ft">תום מנהל אותם ומביא לך רק מה שחשוב</div>
   </button>
 </main>
-<div style="text-align:center;font-size:11px;opacity:.35;margin:14px 0 0">תום · גרסה 20</div>
+<div style="text-align:center;font-size:11px;opacity:.35;margin:14px 0 0">תום · גרסה 21</div>
 <nav class="dock">
   <button class="k" data-q="task">✓ משימה</button>
   <button class="t" data-q="tom">🎤 דבר עם תום</button>
@@ -241,19 +241,19 @@ html.clk,html.clk body{overflow:hidden;height:100%;overscroll-behavior:none}
 .bb.held{filter:brightness(.85)}.bb{-webkit-touch-callout:none}
 .bb{max-width:84%;min-width:64px;padding:8px 12px 18px;border-radius:14px;font-size:16px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;position:relative;box-shadow:0 2px 4px rgba(0,0,0,.25);animation:bin .25s ease-out}
 @keyframes bin{from{opacity:0;transform:translateY(8px) scale(.97)}}
-.bb.t{align-self:flex-start;background:#fff;color:#14213a;border-start-start-radius:4px}
-.bb.m{align-self:flex-end;background:linear-gradient(160deg,#34e3c2,#0aa58c);color:#032b24;border-start-end-radius:4px}
-.bb.t::before,.bb.m::before{content:"";position:absolute;top:0;width:10px;height:12px}.bb.t::before{inset-inline-start:-6px;background:#fff;clip-path:polygon(100% 0,0 0,100% 100%)}.bb.m::before{inset-inline-end:-6px;background:#34e3c2;clip-path:polygon(0 0,100% 0,0 100%)}
+.bb.t{align-self:flex-end;background:#fff;color:#14213a;border-top-left-radius:4px}
+.bb.m{align-self:flex-start;background:linear-gradient(160deg,#34e3c2,#0aa58c);color:#032b24;border-top-right-radius:4px}
+.bb.t::before,.bb.m::before{content:"";position:absolute;top:0;width:10px;height:12px}.bb.t::before{left:-6px;background:#fff;clip-path:polygon(0 0,100% 0,100% 100%)}.bb.m::before{right:-6px;background:#34e3c2;clip-path:polygon(0 0,100% 0,0 100%)}
 .bb.ok{border-inline-start:5px solid #14a04b}.bb.err{border-inline-start:5px solid #e8263b}
 .bb time{position:absolute;bottom:3px;inset-inline-end:10px;font-size:11px;opacity:.55}
 .bb a{color:#0a6fd6}
-.bk{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%;margin:-2px 0 4px}
+.bk{align-self:flex-end;display:flex;flex-wrap:wrap;gap:6px;max-width:92%;margin:-2px 0 4px}
 .bk button{min-height:44px;padding:6px 18px;border-radius:22px;border:2px solid #0bbfa3;background:#0f2a50;color:#fff;font:700 15px Rubik;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .bk button.yes{background:linear-gradient(180deg,#4fe07f,#14a04b);border-color:transparent;color:#03270f;font-weight:900}.bk button.nope{border-color:#ff8a9a;color:#ffd0d6}
 .bk button:active{transform:scale(.95)}.bk.used button{opacity:.35;pointer-events:none}.bk.used button.pick{opacity:1;background:#0bbfa3;color:#032b24}
 .bk a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:20px;background:#33ccff;color:#062a52;font:700 15px Rubik;text-decoration:none}
 .dayc{position:sticky;top:2px;z-index:3;align-self:center;font-size:12px;background:rgba(255,255,255,.12);padding:3px 10px;border-radius:10px;margin:6px 0}
-.typing{align-self:flex-start;display:flex;align-items:center;gap:6px;background:#fff;color:#14213a;border-radius:14px;padding:8px 14px}.typing svg{width:26px;height:26px;animation:bob 1s ease-in-out infinite}.typing b{font:500 13px Rubik;color:#6b7690}.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#9aa3b5;animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.typing{align-self:flex-end;display:flex;align-items:center;gap:6px;background:#fff;color:#14213a;border-radius:14px;padding:8px 14px}.typing svg{width:26px;height:26px;animation:bob 1s ease-in-out infinite}.typing b{font:500 13px Rubik;color:#6b7690}.typing i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#9aa3b5;animation:ty 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes ty{50%{transform:translateY(-5px)}}
 .bell{position:relative;margin-inline-start:auto;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:19px;text-shadow:none;cursor:pointer}
 .bell+.go{margin-inline-start:8px}
@@ -290,7 +290,7 @@ html.clk,html.clk body{overflow:hidden;height:100%;overscroll-behavior:none}
 .cbtn{width:42px;height:42px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;font-size:20px;background:#1d3a6b;color:#fff;cursor:pointer}
 .cbtn.mic,.cbtn.snd{background:linear-gradient(180deg,#34e3c2,#0aa58c)}
 [hidden]{display:none!important}
-.cbar{position:relative}
+.cbar{position:relative;direction:ltr}.cbar textarea{direction:rtl;order:2}.cbar>label:nth-child(2){order:3}#cclaude{order:4}#cmic,#csnd{order:5}.vr,.vtip,.vlk{direction:rtl}
 #cmic{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}
 #cmic.hold{transform:scale(1.55);background:linear-gradient(180deg,#ff5a6e,#e8263b);z-index:3;position:relative;box-shadow:0 0 0 8px rgba(232,38,59,.18)}
 .vr{position:absolute;top:8px;bottom:max(10px,env(safe-area-inset-bottom));inset-inline-start:10px;inset-inline-end:62px;z-index:2;display:flex;align-items:center;gap:10px;background:#fff;color:#14213a;border-radius:22px;padding:0 14px;font:15px Rubik}
@@ -498,12 +498,12 @@ const vr=$('#vr'),vlk=$('#vlk'),vtip=$('#vtip'),mic=$('#cmic');
 function fmt(s){s=Math.max(0,s||0);return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
 const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 function liveStream(){return STREAM&&STREAM.getAudioTracks().some(t=>t.readyState==='live')}
-async function getStream(){clearTimeout(stRel);if(liveStream())return STREAM;STREAM=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return STREAM}
+async function getStream(){clearTimeout(stRel);if(liveStream()){STREAM.getAudioTracks().forEach(t=>t.enabled=true);return STREAM}STREAM=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return STREAM}
 function relStream(){clearTimeout(stRel);if(rec&&rec.state!=='inactive')return;if(STREAM){STREAM.getTracks().forEach(t=>t.stop());STREAM=null}AN=null}
-function idleRelease(){clearTimeout(stRel);stRel=setTimeout(relStream,5*60e3)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(vState==='hold'||vState==='locked')vStop(true).then(()=>{vReset();relStream()});else relStream()}});
+function idleRelease(){clearTimeout(stRel);if(STREAM)STREAM.getAudioTracks().forEach(t=>t.enabled=false)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(vState==='hold'||vState==='locked'))vStop(true).then(vReset)});
 function vUI(){const el=Math.max(0,(vState==='review'?vDur:(Date.now()-recT)/1000));
- if(vState==='hold'){vr.className='vr';vr.innerHTML=`<span class="dot"></span><span class="tm">${fmt(el)}</span><span class="sl" id="vsl">החלק לביטול ›</span>`;vlk.hidden=false}
+ if(vState==='hold'){vr.className='vr';vr.innerHTML=`<span class="dot"></span><span class="tm">${fmt(el)}</span><span class="sl" id="vsl">${micLeft?"החלק לביטול ›":"‹ החלק לביטול"}</span>`;vlk.hidden=false}
  else if(vState==='locked'){vr.className='vr lk';vr.innerHTML=`<button class="vd" data-v="del" aria-label="מחק">🗑</button><span class="dot"></span><span class="tm" id="vtm">${fmt(el)}</span><span class="wv" id="vwv"></span><button data-v="stop" aria-label="עצור והשמע">⏸</button><button class="vs" data-v="send" aria-label="שלח">➤</button>`;vlk.hidden=true}
  else if(vState==='review'){vr.className='vr lk';vr.innerHTML=`<button class="vd" data-v="del" aria-label="מחק">🗑</button><button data-v="play" id="vpl" aria-label="השמע">▶</button><span class="pb"><i id="vpb"></i></span><span class="tm" id="vtm">${fmt(el)}</span><button class="vs" data-v="send" aria-label="שלח">➤</button>`;vlk.hidden=true}
  vr.hidden=!vState;if(!vState)vlk.hidden=true}

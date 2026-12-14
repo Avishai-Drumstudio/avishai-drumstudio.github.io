@@ -211,7 +211,7 @@ button{font:inherit;color:inherit}
     <div class="ft">תום מנהל אותם ומביא לך רק מה שחשוב</div>
   </button>
 </main>
-<div style="text-align:center;font-size:11px;opacity:.35;margin:14px 0 0">תום · גרסה 18</div>
+<div style="text-align:center;font-size:11px;opacity:.35;margin:14px 0 0">תום · גרסה 19</div>
 <nav class="dock">
   <button class="k" data-q="task">✓ משימה</button>
   <button class="t" data-q="tom">🎤 דבר עם תום</button>
@@ -377,7 +377,7 @@ const R={
  task:['משימות',d=>`<div class="seg" id="seg"><button class="on" data-p="0">היום</button><button data-p="7">השבוע</button><button data-p="31">החודש</button><button data-p="999">הכל</button></div><div class="pane" id="tl"></div>`],
  owe:['חייבים לי',d=>`<div class="pane"><h3>סה״כ פתוח</h3><div class="big" style="color:#1a2230">${ils(d.owedTotal)}</div></div><div class="pane"><h3>לפי ותק</h3>${d.owed.map(oweRow).join('')||empty('כולם שילמו 🎉')}</div>${d.late14?tip('לשלוח לכל מי שמאחר מעל 14 יום תזכורת חמה ואישית (כל אחת באישורך)?','נסח תזכורות תשלום חמות לכל מי שחייב לי מעל 14 יום, כל אחת בנפרד לאישורי'):''}`],
  bfin:['כספים · עסק',d=>{const f=d.fin||{},bc=(f.by_category||[]).filter(c=>(d.cats['עסק']||[]).includes(c.cat));return `<div class="pane"><h3>נכנס החודש</h3><div class="big" style="color:#14a04b">${ils(f.income)}</div>${row('להפריש למס (כ-30%)',ils((f.income||0)*.3),{t:'הפרשה למס',s:'הערכה',rows:[['📊','הכנסות החודש',ils(f.income)],['🧾','להפריש כ-30%',ils((f.income||0)*.3)]],acts:[['💬 שאל את היועץ',{chat:'כמה בדיוק כדאי להפריש החודש למס ולמע״מ?'}]]})}${row('הוצאות עסק',ils(f.business),{t:'הוצאות עסק',s:'החודש',rows:bc.map(c=>['🧾',c.cat,ils(c.spent)]),acts:[]})}</div>
-  <div class="pane"><h3>חייבים לי</h3>${d.owed.slice(0,6).map(oweRow).join('')||empty('אין')}</div>`}],
+  <div class="pane"><h3>חייבים לי</h3>${d.owed.map(oweRow).join('')||empty('אין')}</div>`}],
  home:['הבית',d=>{const f=d.fin||{},hc=(f.by_category||[]).filter(c=>(d.cats['בית']||[]).includes(c.cat)),cs=d.cash;return `<div class="pane"><h3>הוצאות החודש · ${ils(f.home)}</h3>${hc.map(c=>{const p=c.budget?Math.round(c.spent/c.budget*100):0,col=p>=100?'#e8263b':p>=80?'#f0a500':'#14a04b';return row(c.cat,ils(c.spent)+(c.budget?' / '+ils(c.budget):''),{t:c.cat,s:c.budget?p+'% מהתקציב':'בלי תקציב',rows:[['💸','הוצא',ils(c.spent)],['🎯','תקציב',c.budget?ils(c.budget):'לא הוגדר']],acts:[['✏️ קבע תקציב',{chat:'קבע תקציב חודשי ל'+c.cat+': '}]]})+(c.budget?`<div class="bar"><i style="background:${col}" data-w="${Math.min(p,100)}"></i></div>`:'')}).join('')||empty('עוד לא נרשמו הוצאות החודש')}</div>
   <div class="pane"><h3>מזומן</h3>${cs?row('אמור להיות עכשיו',ils(cs.expected_now),{t:'מזומן',s:cs.last_count?'ספירה אחרונה '+dm(cs.last_count.at):'עוד לא ספרנו',rows:[['➕','נכנס',ils(cs.cash_in)],['🥁','מהופעות',ils(cs.cash_in_from_gigs)],['➖','יצא',ils(cs.cash_out_logged)]],acts:[['✅ ספרתי',{chat:'ספרתי את המזומן, יש לנו '}]]}):empty('אין נתונים')}</div>`}],
  fam:['המשפחה שלנו',d=>`<div class="pane"><h3>משימות מאשתי</h3>${(d.tasks||[]).filter(x=>/💌|אשתי|אהובתי/.test(x.t)).map(x=>`<div class="chk${x.done?' done':''}" data-id="${esc(x.id)}"><s>✓</s><span>${esc(x.t.replace(/💌\s*/,''))}</span></div>`).join('')||empty('אין כרגע')}</div>`],

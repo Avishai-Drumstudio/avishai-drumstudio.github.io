@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://www.gstatic.com"><link rel="preconnect" href="https://firestore.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=d6058fb4" onerror="if(!this.dataset.r){this.dataset.r=1;this.href='app.css?r='+Date.now()}">
+<link rel="stylesheet" href="app.css?v=f516c078" onerror="if(!this.dataset.r){this.dataset.r=1;this.href='app.css?r='+Date.now()}">
 <style>
 :root {
   --bg: #140d2b; --glow-pct: 100%;
@@ -176,7 +176,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261215001323';
+window.STUDIO_VERSION = '20261215095307';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -925,9 +925,9 @@ const normalize = v => {
   if (config && config.reminderText === 'היי {שם}, תזכורת ידידותית לגבי התשלום על {אירוע} ({תאריך}) בסך {סכום}. אשמח להעברה כשנוח לך. תודה! 🥁') config = Object.assign({}, config, { reminderText: 'שלום {שם}, מה שלומך? 🙂 מזכיר לגבי התשלום על {אירוע} ({תאריך}) בסך {סכום}. אשמח להעברה כשנוח לך. תודה! 🥁' });
   let gigsOut = filled, clientsOut = clients;
   if (config && (config.colorPatch || 0) < 4) {
-    const SA = ['אבישי סעדה', 'סעדה בארי', 'בארי סעדה', 'סעדה'].map(x => x.toLowerCase());
+    const SA = ['אביחי סעדה', 'סעדה בארי', 'בארי סעדה', 'סעדה'].map(x => x.toLowerCase());
     const isSA = n => SA.includes(cleanName(n).toLowerCase());
-    gigsOut = filled.map(g => isSA(g.client) ? Object.assign({}, g, { client: 'סעדה', contactName: 'סעדה', contactPhone: '052-6071590', title: (g.title || '').replace(/(אבישי סעדה|סעדה בארי|בארי סעדה)/g, 'סעדה') }) : g);
+    gigsOut = filled.map(g => isSA(g.client) ? Object.assign({}, g, { client: 'סעדה', contactName: 'סעדה', contactPhone: '052-6071590', title: (g.title || '').replace(/(אביחי סעדה|סעדה בארי|בארי סעדה)/g, 'סעדה') }) : g);
     const keep = clients.filter(c => !isSA(c.name)), was = clients.find(c => isSA(c.name)) || {};
     clientsOut = keep.concat([Object.assign({ id: uid(), email: '', notes: '' }, was, { name: 'סעדה', phone: '052-6071590', contacts: [{ name: 'סעדה', phone: '052-6071590' }] })]);
   }
@@ -1231,23 +1231,24 @@ const gErrMsg = e => (e && GERR[e.code]) || (e && e.code === 'tool_error' ? 'י�
 /* ===== היסטוריית פעולות — "מכונת זמן" ===== */
 const HIST = { skip: true };
 const gigName = g => g ? (g.client || autoTitle(g)) : '';
+const gigWho = g => g ? [g.type, g.client || g.venue].filter(Boolean).join(' – ') + (g.date ? ' · ' + D(g.date).toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', year: '2-digit' }) : '') + (Number(g.fee) > 0 ? ' · ' + NF0.format(Math.round(amt(g))) + ' ₪' : '') : '';
 const describeChange = (a, b) => {
   if (a.gigs !== b.gigs) {
     const added = b.gigs.filter(x => !a.gigs.some(y => y.id === x.id)).length, removed = a.gigs.filter(x => !b.gigs.some(y => y.id === x.id)).length;
     if (added + removed > 1) return { label: removed && !added ? 'מחיקת ' + removed + ' אירועים' : 'החלפת נתונים', who: added ? added + ' אירועים' : '', key: 'bulk' + Date.now(), icon: '🗂️' };
-    if (b.gigs.length > a.gigs.length) { const n = b.gigs.find(x => !a.gigs.some(y => y.id === x.id)); return { label: 'הוספת אירוע', who: n && autoTitle(n), key: 'add' + (n && n.id), icon: '➕' }; }
-    if (b.gigs.length < a.gigs.length) { const n = a.gigs.find(x => !b.gigs.some(y => y.id === x.id)); return { label: 'מחיקת אירוע', who: n && autoTitle(n), key: 'del' + (n && n.id), icon: '🗑️' }; }
+    if (b.gigs.length > a.gigs.length) { const n = b.gigs.find(x => !a.gigs.some(y => y.id === x.id)); return { label: 'הוספת אירוע', who: n && gigWho(n), key: 'add' + (n && n.id), icon: '➕' }; }
+    if (b.gigs.length < a.gigs.length) { const n = a.gigs.find(x => !b.gigs.some(y => y.id === x.id)); return { label: 'מחיקת אירוע', who: n && gigWho(n), key: 'del' + (n && n.id), icon: '🗑️' }; }
     const i = b.gigs.findIndex((x, k) => x !== a.gigs[k] && JSON.stringify(x) !== JSON.stringify(a.gigs[k]));
     if (i < 0) return null;
     const o = a.gigs[i] || {}, n = b.gigs[i];
-    if ((o.remindCount || 0) !== (n.remindCount || 0)) return { label: 'שליחת תזכורת תשלום', who: gigName(n), key: 'rem' + n.id + Date.now(), icon: '✈' };
-    if (!o.paidDate && n.paidDate) return { label: 'סימון תשלום שהתקבל', who: gigName(n), key: 'pay' + n.id, icon: '💰' };
-    if (o.paidDate && !n.paidDate) return { label: 'ביטול רישום תשלום', who: gigName(n), key: 'unpay' + n.id, icon: '↩' };
-    if (!o.invIssued && n.invIssued) return { label: 'סימון חשבונית מס', who: gigName(n), key: 'inv' + n.id, icon: '📄' };
-    if (!o.docIssued && n.docIssued) return { label: 'סימון ' + recLabel(n), who: gigName(n), key: 'rec' + n.id, icon: '🧾' };
-    if (o.docMode !== n.docMode) return { label: 'שינוי סוג מסמכים', who: gigName(n), key: 'mode' + n.id, icon: '🧾' };
-    if (o.docNumber !== n.docNumber || o.invNumber !== n.invNumber) return { label: 'עדכון מספר מסמך', who: gigName(n), key: 'num' + n.id, icon: '#' };
-    return { label: 'עריכת אירוע', who: autoTitle(n), key: 'edit' + n.id, icon: '✏️' };
+    if ((o.remindCount || 0) !== (n.remindCount || 0)) return { label: 'שליחת תזכורת תשלום', who: gigWho(n), key: 'rem' + n.id + Date.now(), icon: '✈' };
+    if (!o.paidDate && n.paidDate) return { label: 'סימון תשלום שהתקבל', who: gigWho(n), key: 'pay' + n.id, icon: '💰' };
+    if (o.paidDate && !n.paidDate) return { label: 'ביטול רישום תשלום', who: gigWho(n), key: 'unpay' + n.id, icon: '↩' };
+    if (!o.invIssued && n.invIssued) return { label: 'סימון חשבונית מס', who: gigWho(n), key: 'inv' + n.id, icon: '📄' };
+    if (!o.docIssued && n.docIssued) return { label: 'סימון ' + recLabel(n), who: gigWho(n), key: 'rec' + n.id, icon: '🧾' };
+    if (o.docMode !== n.docMode) return { label: 'שינוי סוג מסמכים', who: gigWho(n), key: 'mode' + n.id, icon: '🧾' };
+    if (o.docNumber !== n.docNumber || o.invNumber !== n.invNumber) return { label: 'עדכון מספר מסמך', who: gigWho(n), key: 'num' + n.id, icon: '#' };
+    return { label: 'עריכת אירוע', who: gigWho(n), key: 'edit' + n.id, icon: '✏️' };
   }
   if (a.clients !== b.clients && JSON.stringify(a.clients) !== JSON.stringify(b.clients)) return { label: 'שינוי בלקוחות', key: 'clients', icon: '🤝' };
   if (a.subs !== b.subs && JSON.stringify(a.subs) !== JSON.stringify(b.subs)) return { label: 'שינוי במחליפים', key: 'subs', icon: '🎸' };
@@ -2191,34 +2192,43 @@ function PayCheck({ list, onAnswer, onClose }) {
   <//>`;
 }
 
-function SecretaryInbox({ list, handled, data, busy, onDecide, onShow, onMin, onClose }) {
-  const ok = list.filter(q => !q.err), [open, setOpen] = useState(null);
-  return html`<${Modal} title=${'📋 המזכירה מבקשת' + (list.length ? ' (' + list.length + ')' : '')} onClose=${onClose} wide>
-    ${list.length === 0 && !handled.length ? html`<${Empty}>אין בקשות ממתינות.<//>` : html`
-      ${ok.length > 0 && html`<button disabled=${busy} onClick=${() => onDecide(ok, true)} className="w-full rounded-3xl grad px-4 py-4 text-lg font-bold disabled:opacity-60">${busy ? '⏳ מבצע…' : '✓ אשר הכול' + (ok.length > 1 ? ' (' + ok.length + ')' : '')}</button>`}
-      ${list.length === 0 && html`<div className="rounded-3xl glass-soft p-4 text-center"><p className="text-lg font-bold text-ok">✓ הכול טופל</p><${Btn} className="mt-2" onClick=${onClose}>סגירה<//></div>`}
-      <ul className="mt-3 space-y-2">${list.map(q => html`<li key=${q.id} className=${'rounded-2xl glass-soft p-3 ' + (q.err ? 'ring-1 ring-[var(--bad)]' : '')}>
-        <button onClick=${() => setOpen(o => o === q.id ? null : q.id)} aria-expanded=${open === q.id} className="flex w-full items-start gap-2 text-right">
-          <span className=${'min-w-0 flex-1 text-sm font-semibold ' + (q.err ? 'text-bad' : '')}>${rqSummary(q, data)}</span>
-          <span className=${'shrink-0 text-muted transition ' + (open === q.id ? 'rotate-90' : '')} aria-hidden="true">‹</span></button>
-        ${q.note && html`<p className="mt-0.5 text-xs text-muted">💬 ${q.note}</p>`}
-        ${open === q.id && !q.err && html`<dl className="mt-2 space-y-1 rounded-xl bg-[var(--glass-2)] p-2.5 text-xs">
-          ${(q.kind === 'add' && q.preview.gig ? [['תאריך', '', fmtDay(q.preview.gig.date)], ['שעות', '', (q.preview.gig.start || '') + (q.preview.gig.end ? ' עד ' + q.preview.gig.end : '')], ['סוג', '', q.preview.gig.type], ['לקוח/זוג', '', q.preview.gig.client], ['מקום', '', q.preview.gig.venue], ['מחיר', '', feeLine(q.preview.gig) || '—']].concat(q.preview.changes.filter(c => !['תאריך', 'סוג', 'לקוח/זוג', 'מקום', 'מחיר', 'מע"מ', 'שעת התחלה', 'שעת סיום'].includes(c[0]))) : q.preview.changes)
-            .filter(c => c[2] || c[1]).map((c, i) => html`<div key=${i} className="flex gap-2"><dt className="w-20 shrink-0 text-muted">${c[0]}</dt><dd className="min-w-0 flex-1">${c[1] ? html`<s className="text-muted">${c[1]}</s> ← ` : ''}<b>${c[2] || '—'}</b></dd></div>`)}
-          <div className="flex gap-2"><dt className="w-20 shrink-0 text-muted">מזהה</dt><dd className="ltr text-muted">${q.id}</dd></div>
-        </dl>`}
-        <div className="mt-2 flex gap-2">
+/* ===== מרכז ההתראות: בקשות המזכירה (אחת-אחת, בלי קפיצות) + שאר ההתראות ===== */
+function SecretaryInbox({ rows, alerts, data, busy, onDecide, onShow, onClose, badgeAsk }) {
+  const [open, setOpen] = useState(null);
+  const pend = rows.filter(r => r.st === 'pending').length, other = alerts.filter(a => a.key !== 'rq');
+  const stTxt = { ok: '✓ אושר', rej: '✗ נדחה', err: '⚠️ לא בוצע', gone: 'טופל כבר' };
+  return html`<${Modal} title=${'🔔 התראות' + (pend + other.filter(a => a.count).length ? ' (' + (pend + other.filter(a => a.count).length) + ')' : '')} onClose=${onClose} wide>
+    ${rows.length > 0 && html`<h3 className="mb-2 text-sm font-semibold text-muted">📋 המזכירה מבקשת${pend ? ' · ' + pend + ' ממתינות' : ''}</h3>
+    <ul className="space-y-2">${rows.map(({ q, st, date, note }) => html`<li key=${q.id} className=${'rounded-2xl p-3 transition-colors ' + (st === 'ok' ? 'glass-soft ring-2 ring-[var(--ok)]' : st === 'pending' ? 'glass-soft' + (q.err ? ' ring-1 ring-[var(--bad)]' : '') : 'glass-soft opacity-60')}>
+      <button onClick=${() => setOpen(o => o === q.id ? null : q.id)} aria-expanded=${open === q.id} className="flex w-full items-start gap-2 text-right">
+        <span className=${'min-w-0 flex-1 text-sm font-semibold ' + (q.err && st === 'pending' ? 'text-bad' : '')}>${rqSummary(q, data)}</span>
+        <span className=${'shrink-0 text-muted transition ' + (open === q.id ? 'rotate-90' : '')} aria-hidden="true">‹</span></button>
+      ${q.note && html`<p className="mt-0.5 text-xs text-muted">💬 ${q.note}</p>`}
+      ${q.auto && st === 'pending' && html`<p className="mt-0.5 text-xs font-semibold text-ok">✓ כבר אישרת את זה אצל תום — לחץ אישור כדי לבצע</p>`}
+      ${open === q.id && !q.err && q.preview && html`<dl className="mt-2 space-y-1 rounded-xl bg-[var(--glass-2)] p-2.5 text-xs">
+        ${(q.kind === 'add' && q.preview.gig ? [['תאריך', '', fmtDay(q.preview.gig.date)], ['שעות', '', (q.preview.gig.start || '') + (q.preview.gig.end ? ' עד ' + q.preview.gig.end : '')], ['סוג', '', q.preview.gig.type], ['לקוח/זוג', '', q.preview.gig.client], ['מקום', '', q.preview.gig.venue], ['מחיר', '', feeLine(q.preview.gig) || '—']].concat(q.preview.changes.filter(c => !['תאריך', 'סוג', 'לקוח/זוג', 'מקום', 'מחיר', 'מע"מ', 'שעת התחלה', 'שעת סיום'].includes(c[0]))) : q.preview.changes)
+          .filter(c => c[2] || c[1]).map((c, i) => html`<div key=${i} className="flex gap-2"><dt className="w-20 shrink-0 text-muted">${c[0]}</dt><dd className="min-w-0 flex-1">${c[1] ? html`<s className="text-muted">${c[1]}</s> ← ` : ''}<b>${c[2] || '—'}</b></dd></div>`)}
+      </dl>`}
+      <div className="mt-2 flex min-h-[44px] items-center gap-2">
+        ${st === 'pending' ? html`
           ${!q.err && html`<${Btn} kind="grad" disabled=${busy} onClick=${() => onDecide([q], true)}>✓ אישור<//>`}
-          <${Btn} disabled=${busy} onClick=${() => onDecide([q], false)}>✗ דחייה<//>
-        </div></li>`)}</ul>
-      ${handled.length > 0 && html`<h3 className="mt-5 mb-2 text-sm font-semibold text-muted">טופלו עכשיו</h3>
-      <ul className="space-y-2">${handled.map(h => html`<li key=${h.id} className=${'flex items-center gap-2 rounded-2xl p-3 ' + (h.status === 'ok' ? 'glass-soft ring-1 ring-[var(--ok)]' : 'glass-soft opacity-70')}>
-        <span className="text-xl" aria-hidden="true">${h.status === 'ok' ? '✅' : h.status === 'rej' ? '✗' : '⚠️'}</span>
-        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">${h.text}</span>
-          <span className=${'block text-xs ' + (h.status === 'ok' ? 'text-ok' : 'text-muted')}>${h.status === 'ok' ? (h.date ? 'אושר ונכנס ליומן · ' + shortDate(h.date) : 'אושר') : h.status === 'rej' ? 'נדחה' : h.note}</span></span>
-        ${h.status === 'ok' && h.date && html`<button onClick=${() => onShow(h)} className="shrink-0 rounded-full grad px-3 py-1.5 text-xs font-bold">📅 הצג ביומן</button>`}
-      </li>`)}</ul>`}`}
-    ${(list.length > 0 || handled.length > 0) && html`<button onClick=${onMin} className="mt-4 w-full rounded-full glass-soft py-2 text-xs font-semibold text-muted">⌄ הקטן ותראה את היומן</button>`}
+          <${Btn} disabled=${busy} onClick=${() => onDecide([q], false)}>✗ דחייה<//>`
+        : html`<span className=${'flex-1 text-sm font-bold ' + (st === 'ok' ? 'text-ok' : 'text-muted')}>${stTxt[st]}${st === 'ok' && date ? ' · נכנס ליומן ' + shortDate(date) : ''}${st === 'err' && note ? ' · ' + note : ''}</span>
+          ${st === 'ok' && date && html`<button onClick=${() => onShow(rows.find(r => r.q.id === q.id))} className="shrink-0 rounded-full glass px-3 py-1.5 text-xs font-bold">📅 הצג ביומן</button>`}`}
+      </div></li>`)}</ul>`}
+    ${other.length > 0 && html`<h3 className=${(rows.length ? 'mt-5 ' : '') + 'mb-2 text-sm font-semibold text-muted'}>עוד התראות</h3>
+    <div className="space-y-2">${other.map(a => html`<div key=${a.key} className=${'rounded-2xl p-3 ' + (a.count ? 'glass ring-1 ring-[#ef4444]/50' : 'glass-soft')}>
+      <button onClick=${a.go} disabled=${!a.go} className="flex w-full items-start gap-2 text-right">
+        <span className="text-xl leading-none" aria-hidden="true">${a.icon}</span>
+        <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">${a.text}</span>${a.sub && html`<span className="block text-xs text-muted">${a.sub}</span>`}</span>
+        ${a.go && html`<span className="text-muted">‹</span>`}</button>
+      ${a.actions && html`<div className="mt-2 grid gap-2" style=${{ gridTemplateColumns: 'repeat(' + a.actions.length + ', minmax(0,1fr))' }}>${a.actions.map((x, i) => html`<button key=${i} onClick=${x.on} className=${'rounded-xl px-2 py-2.5 text-xs font-bold ' + (x.main ? 'grad' : 'glass-soft')}>${x.label}</button>`)}</div>`}
+    </div>`)}</div>`}
+    ${!rows.length && !other.length && html`<${Empty}>אין התראות 🙌<//>`}
+    <div className="mt-5 flex gap-2">
+      <${Btn} className="flex-1" onClick=${onClose}>סגירה<//>
+      ${badgeAsk && html`<${Btn} onClick=${badgeAsk}>🔴 מספר על האייקון<//>`}
+    </div>
   <//>`;
 }
 
@@ -3608,8 +3618,13 @@ function App() {
   /* ===== גיליון המזכירה — סנכרון מלא בפתיחה ובכפתור; בדיקת בקשות כל 5 שניות כשהאפליקציה פתוחה ובכל חזרה אליה ===== */
   const [sec, setSec] = useState({ status: '', at: 0, error: '', list: [] });
   const [inboxOpen, setInboxOpen] = useState(false), [secBusy, setSecBusy] = useState(false);
-  const [inboxHandled, setInboxHandled] = useState([]), [inboxMin, setInboxMin] = useState(false), [calFocus, setCalFocus] = useState(null);
-  const closeInbox = () => { setInboxOpen(false); setInboxMin(false); setInboxHandled([]); };
+  const [inboxRows, setInboxRows] = useState([]), [inboxMin, setInboxMin] = useState(false), [calFocus, setCalFocus] = useState(null);
+  const closeInbox = () => { setInboxOpen(false); setInboxMin(false); setInboxRows(rows => rows.filter(r => r.st === 'pending')); };
+  /* רשימה יציבה: בקשה חדשה נוספת בסוף, בקשה שטופלה נשארת במקום עם סימון — שום דבר לא קופץ */
+  useEffect(() => { setInboxRows(rows => { const ids = new Set(rows.map(r => r.q.id));
+    const next = rows.map(r => { const live = sec.list.find(q => q.id === r.q.id); return live ? (r.st === 'pending' ? Object.assign({}, r, { q: live }) : r) : (r.st === 'pending' ? Object.assign({}, r, { st: 'gone' }) : r); });
+    sec.list.forEach(q => { if (!ids.has(q.id)) next.push({ q, st: 'pending' }); });
+    return next.length === rows.length && next.every((r, i) => r === rows[i]) ? rows : next; }); }, [sec.list]);
   const showOnCal = h => { if (!h || !h.date) return; JUST.id = h.gid; JUST.at = Date.now(); setTab('calendar'); setCalFocus({ date: h.date, gid: h.gid, n: Date.now() }); };
   const smLock = useRef(false), smSeen = useRef(new Set());
   /* חלון הבקשות קופץ לבד רק כשיש בקשה שעוד לא הוצגה (אם סגרת — לא יקפוץ שוב על אותן בקשות) */
@@ -3657,7 +3672,7 @@ function App() {
   };
   window.__secSyncSilent = () => secSync(false);
   /* בקשות שאבישי כבר אישר אצל תום (סטטוס "מאושר") — מתבצעות לבד, עם גיבוי לפני */
-  const secAuto = pend => { const a = pend.filter(q => q.auto && !q.err); if (a.length) setTimeout(() => secDecideRef.current(a, true, true), 0); };
+  const secAuto = () => {}; // אבישי ביקש לאשר כל בקשה בעצמו — גם מה שאושר אצל תום מחכה ללחיצה שלו
   const smQ = useRef(Promise.resolve()), smGone = useRef(new Set());
   const secDecide = async (qs, approve, silent) => {
     if (secBusyRef.current) return; secBusyRef.current = true; setSecBusy(true);
@@ -3672,10 +3687,9 @@ function App() {
             const gid = r.newId || (q.kind !== 'del' && q.ids[0]) || '', g = gid && d.gigs.find(x => x.id === gid);
             hs.push({ id: q.id, text, status: 'ok', gid, date: g ? g.date : '' }); }
           catch (e) { results.push({ rows: q.rows, status: 'נדחה', note: 'שגיאה: ' + e }); hs.push({ id: q.id, text, status: 'err', note: 'שגיאה: ' + e }); } });
-        if (!silent) { setInboxHandled(l => hs.concat(l));
-        const last = hs.filter(h => h.status === 'ok' && h.date).pop(); if (last) setTimeout(() => showOnCal(last), 50); }
+        setInboxRows(rows => rows.map(r => { const h = hs.find(x => x.id === r.q.id); return h ? Object.assign({}, r, { st: h.status, gid: h.gid, date: h.date, note: h.note }) : r; }));
         if (doneIds.length) { d = Object.assign({}, d, { config: Object.assign({}, d.config, { rqDone: (((d.config || {}).rqDone) || []).concat(doneIds).slice(-500) }) }); dataRef.current = d; setData(d); }
-      } else { results = qs.map(q => ({ rows: q.rows, status: 'נדחה', note: 'נדחה על ידי אבישי' })); const d0 = d; setInboxHandled(l => qs.map(q => ({ id: q.id, text: rqSummary(q, d0), status: 'rej' })).concat(l)); }
+      } else { results = qs.map(q => ({ rows: q.rows, status: 'נדחה', note: 'נדחה על ידי אבישי' })); setInboxRows(rows => rows.map(r => qs.some(q => q.id === r.q.id) ? Object.assign({}, r, { st: 'rej' }) : r)); }
       qs.forEach(q => smGone.current.add(q.id));
       setSec(s => Object.assign({}, s, { list: s.list.filter(x => !qs.some(y => y.id === x.id)) }));
       /* עדכון הגיליון ברקע בתור — כדי שאפשר יהיה ללחוץ מיד על הבקשה הבאה */
@@ -3798,16 +3812,16 @@ function App() {
   const dl = useRef(null);
   const [unlocked, setUnlocked] = useState(false);
   /* ===== התראות: מגירה בצד + עיגול אדום בכותרת ועל אייקון האפליקציה ===== */
-  const [alertsOpen, setAlertsOpen] = useState(false), alertsAuto = useRef(false);
+  const alertsAuto = useRef(false);
   const alerts = useMemo(() => {
     const out = [], t0 = todayISO(), skip = new Set(); sec.list.forEach(q => (q.ids || []).forEach(x => skip.add(x)));
-    if (smN) out.push({ key: 'rq', icon: '📋', count: smN, text: 'המזכירה מבקשת ' + (smN === 1 ? 'בקשה אחת' : smN + ' בקשות'), sub: 'לחץ לאישור או דחייה', go: () => { setAlertsOpen(false); setInboxOpen(true); setInboxMin(false); } });
-    if (window.SM_SHEET_ID && (sec.status === 'need' && sec.at || sec.status === 'error')) out.push({ key: 'sh', icon: '🔌', count: 1, text: sec.status === 'error' ? 'החיבור למזכירה נכשל' : 'החיבור למזכירה פג', sub: sec.status === 'error' ? sec.error : 'לחץ לחיבור מחדש', go: () => { setAlertsOpen(false); secSync(true); } });
+    if (smN) out.push({ key: 'rq', icon: '📋', count: smN, text: 'המזכירה מבקשת ' + (smN === 1 ? 'בקשה אחת' : smN + ' בקשות'), sub: 'לחץ לאישור או דחייה', go: null });
+    if (window.SM_SHEET_ID && (sec.status === 'need' && sec.at || sec.status === 'error')) out.push({ key: 'sh', icon: '🔌', count: 1, text: sec.status === 'error' ? 'החיבור למזכירה נכשל' : 'החיבור למזכירה פג', sub: sec.status === 'error' ? sec.error : 'לחץ לחיבור מחדש', go: () => { closeInbox(); secSync(true); } });
     if (unlocked) payCheckList(gigs, data.config, skip).forEach(g => out.push({ key: 'pay' + g.id, icon: '💰', count: 1, text: 'שולם? ' + shortDate(g.date) + ' ' + gigLine(g), sub: money(amt(g)),
       actions: [{ label: '💵 מזומן', main: 1, on: () => payAnswer(g, 'מזומן') }, { label: '🏦 העברה', main: 1, on: () => payAnswer(g, 'העברה בנקאית') }, { label: '❌ עוד לא', on: () => payAnswer(g, '') }] }));
-    gigs.filter(g => needsSub(g) && g.date <= addDays(t0, 30)).sort((a, b) => a.date.localeCompare(b.date)).forEach(g => out.push({ key: 'ns' + g.id, icon: '🚨', count: 1, text: 'צריך מחליף: ' + gigLine(g), sub: fmtDay(g.date), go: () => { setAlertsOpen(false); setOpenId(g.id); } }));
-    if (mcpOk && gPending) out.push({ key: 'gs', icon: '📅', count: 0, text: gPending + ' שינויים מחכים לסנכרון ליומן גוגל', go: () => { setAlertsOpen(false); runSync(); } });
-    if (unlocked) { const late = gigs.filter(g => isOwed(g) && payStatus(g) === 'באיחור'); if (late.length) out.push({ key: 'late', icon: '⏰', count: 0, text: late.length + ' אירועים באיחור בתשלום', sub: money(late.reduce((x, g) => x + amt(g), 0)), go: () => { setAlertsOpen(false); drill('באיחור בתשלום', late, { sort: 'due' }); } }); }
+    gigs.filter(g => needsSub(g) && g.date <= addDays(t0, 30)).sort((a, b) => a.date.localeCompare(b.date)).forEach(g => out.push({ key: 'ns' + g.id, icon: '🚨', count: 1, text: 'צריך מחליף: ' + gigLine(g), sub: fmtDay(g.date), go: () => { closeInbox(); setOpenId(g.id); } }));
+    if (mcpOk && gPending) out.push({ key: 'gs', icon: '📅', count: 0, text: gPending + ' שינויים מחכים לסנכרון ליומן גוגל', go: () => { closeInbox(); runSync(); } });
+    if (unlocked) { const late = gigs.filter(g => isOwed(g) && payStatus(g) === 'באיחור'); if (late.length) out.push({ key: 'late', icon: '⏰', count: 0, text: late.length + ' אירועים באיחור בתשלום', sub: money(late.reduce((x, g) => x + amt(g), 0)), go: () => { closeInbox(); drill('באיחור בתשלום', late, { sort: 'due' }); } }); }
     return out;
   }, [sec, gigs, data.config, unlocked, mcpOk, gPending]);
   const alertN = alerts.reduce((x, a) => x + (a.count || 0), 0);
@@ -3844,7 +3858,7 @@ function App() {
   /* חד־פעמי: ההסכם עם סעדה (הצעת מחיר 08.10.2026) */
   useEffect(() => {
     if (mode !== 'account' || !lastSync || (data.config || {}).seedSaeda2) return; // רק אחרי שהנתונים מהענן נטענו (אחרת הטעינה דורסת)
-    const isS = x => ['סעדה', 'אבישי סעדה'].includes(cleanName(x.name));
+    const isS = x => ['סעדה', 'אביחי סעדה'].includes(cleanName(x.name));
     if (!(data.clients || []).some(isS)) return;
     setData(d => Object.assign({}, d, { config: Object.assign({}, d.config, { seedSaeda1: 1, seedSaeda2: 1 }), clients: d.clients.map(x => !isS(x) ? x : Object.assign({}, x, { vat: 'plus',
       travel: (x.travel || []).length ? x.travel : [{ area: 'קריית גת', to: 'נתניה', toIncl: true, fee: 0 }, { area: 'נתניה', to: 'חדרה', fee: 300 }, { area: 'חדרה', to: 'חיפה', fee: 400 }, { area: 'חיפה', fee: 600 }],
@@ -3855,7 +3869,9 @@ function App() {
   const lockOn = !!(data.admin && data.admin.hash) && (data.config || {}).appLock !== false;
   const [appLocked, setAppLocked] = useState(() => { try { return Date.now() - (Number(sessionStorage.getItem(LOCK_KEY)) || 0) > 10 * 60000; } catch (e) { return true; } });
   /* בכניסה לאפליקציה: אם יש התראות חשובות — המגירה נפתחת לבד פעם אחת */
-  useEffect(() => { if (alertsAuto.current || !lastSync || !alertN || (lockOn && appLocked)) return; const h = setTimeout(() => { alertsAuto.current = true; setAlertsOpen(true); }, 1500); return () => clearTimeout(h); }, [!!lastSync, alertN, lockOn, appLocked]);
+  /* בפתיחה: מחכים שכל ההתראות מוכנות (כולל בדיקת המזכירה), ואז חלון אחד קופץ — פעם אחת */
+  const alertsReady = !!lastSync && (!window.SM_SHEET_ID || sec.at > 0 || sec.status === 'need');
+  useEffect(() => { if (alertsAuto.current || !alertsReady || !alertN || (lockOn && appLocked)) return; const h = setTimeout(() => { alertsAuto.current = true; setInboxOpen(true); setInboxMin(false); }, 600); return () => clearTimeout(h); }, [alertsReady, alertN, lockOn, appLocked]);
   useEffect(() => { const f = () => { try {
       if (document.visibilityState === 'hidden') sessionStorage.setItem(LOCK_KEY, String(Date.now()));
       else if (Date.now() - (Number(sessionStorage.getItem(LOCK_KEY)) || 0) > 10 * 60000) setAppLocked(true);
@@ -4054,7 +4070,7 @@ function App() {
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" title=${syncText} aria-label=${syncText} style=${{ background: mode === 'account' && saveState !== 'error' ? 'var(--ok)' : 'var(--warn)' }}></span>
           </h1>
           ${sampleOk && html`<button onClick=${() => unlocked ? setSecOpen(true) : setQuickOpen(true)} aria-label=${unlocked ? 'המזכירה' : 'הוספה מהירה במשפט'} title=${unlocked ? 'המזכירה' : 'הוספה מהירה'} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full glass-soft text-base hover:bg-[var(--glass-2)]">${unlocked ? '🎙️' : '✨'}</button>`}
-          <button onClick=${() => setAlertsOpen(true)} aria-label=${alertN ? alertN + ' התראות' : 'התראות'} className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full glass-soft text-lg hover:bg-[var(--glass-2)]">🔔
+          <button onClick=${() => { setInboxOpen(true); setInboxMin(false); }} aria-label=${alertN ? alertN + ' התראות' : 'התראות'} className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full glass-soft text-lg hover:bg-[var(--glass-2)]">🔔
             ${alertN > 0 && html`<span className="absolute -top-1 -left-1 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none text-white" style=${{ background: '#ef4444', boxShadow: '0 0 0 2px var(--bg, #fff)' }}>${alertN > 99 ? '99+' : alertN}</span>`}</button>
           <${Btn} kind="grad" onClick=${() => setEditing(blankGig())}>+ אירוע<//>
           <${AccountMenu} />
@@ -4164,13 +4180,13 @@ function App() {
       ${lockOn && appLocked && html`<${AppLock} admin=${data.admin} pin=${(data.config || {}).pin} onOk=${() => appUnlocked(data.admin.hash)} onSetPin=${pin => setData(d => Object.assign({}, d, { config: Object.assign({}, d.config, { pin }) }))} />`}
       ${login && html`<${AdminLogin} adminData=${data.admin} mode=${login} onSuccess=${onLoggedIn} onSetPassword=${onSetPassword} onClose=${() => setLogin(null)} />`}
       ${payQ && !(lockOn && appLocked) && html`<${PayCheck} list=${payQ} onAnswer=${payAnswer} onClose=${() => setPayQ(null)} />`}
-      ${inboxOpen && !inboxMin && html`<${SecretaryInbox} list=${sec.list} handled=${inboxHandled} data=${data} busy=${secBusy} onDecide=${secDecide} onShow=${h => { setInboxMin(true); showOnCal(h); }} onMin=${() => setInboxMin(true)} onClose=${closeInbox} />`}
+      ${inboxOpen && !inboxMin && html`<${SecretaryInbox} rows=${inboxRows} alerts=${alerts} data=${data} busy=${secBusy} badgeAsk=${badgeAsk} onDecide=${secDecide} onShow=${h => { setInboxMin(true); showOnCal(h); }} onClose=${closeInbox} />`}
       ${inboxOpen && inboxMin && html`<div className="fixed inset-x-0 z-40 flex justify-center px-4" style=${{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 6rem)' }}>
         <button onClick=${() => setInboxMin(false)} className="pop relative flex items-center gap-2 whitespace-nowrap rounded-full grad px-5 py-3 text-sm font-bold shadow-2xl">📋 ${sec.list.length ? sec.list.length + ' בקשות ממתינות' : 'הכול טופל ✓'} · חזרה ⌃
           ${sec.list.length > 0 && html`<span className="absolute -top-1.5 -left-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-bold text-white" style=${{ background: '#ef4444', boxShadow: '0 0 0 2px var(--bg, #fff)' }}>${sec.list.length}</span>`}</button>
         <button onClick=${closeInbox} aria-label="סגירת המזכירה" className="mr-2 h-11 w-11 rounded-full glass text-lg shadow-xl">×</button>
       </div>`}
-      ${alertsOpen && html`<${AlertsDrawer} alerts=${alerts} badgeAsk=${badgeAsk} onClose=${() => setAlertsOpen(false)} />`}
+
       ${histOpen && html`<${Modal} title="מכונת הזמן — חזרה אחורה" onClose=${() => setHistOpen(false)}>
         <p className="text-sm text-muted">כל מה ששינית מאז שפתחת את האפליקציה. אפשר לבטל את הפעולה האחרונה, או לחזור לכל נקודה קודמת.</p>
         ${history.length === 0 ? html`<div className="mt-4 rounded-2xl glass-soft p-4 text-sm">
@@ -4182,7 +4198,7 @@ function App() {
             <span className="absolute -right-[1.45rem] top-3 h-3 w-3 rounded-full" style=${{ background: ri === 0 ? 'var(--accent2)' : 'var(--glass-line)' }}></span>
             <div className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-[var(--glass)]">
               <span className="text-lg" aria-hidden="true">${e.icon}</span>
-              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">${e.label}</span><span className="block truncate text-xs text-muted">${e.who ? e.who + ' · ' : ''}${agoText(e.at)}</span></span>
+              <span className="min-w-0 flex-1"><span className="block truncate font-semibold">${e.label}</span><span className="block text-xs text-muted">${e.who ? e.who + ' · ' : ''}${agoText(e.at)}</span></span>
               <button onClick=${() => ask(ri === 0 ? 'לבטל את "' + e.label + '"?' : 'לחזור למצב שלפני "' + e.label + '"? ' + (ri + 1) + ' הפעולות האחרונות יבוטלו.', { ok: ri === 0 ? 'ביטול' : 'חזרה לנקודה הזו' }).then(ok => ok && restoreTo(idx))}
                 className="shrink-0 rounded-full glass-soft px-3 py-1.5 text-xs font-semibold hover:bg-[var(--glass-2)]">${ri === 0 ? 'ביטול' : 'חזרה לכאן'}</button>
             </div></li>`; })}

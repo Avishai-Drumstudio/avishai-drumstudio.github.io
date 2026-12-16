@@ -607,9 +607,11 @@ async function enablePush(e){try{const perm=await Notification.requestPermission
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
  api({a:'sub',ep:sub.endpoint},()=>{win('התראות פעילות 🔔',e);nbar()})}catch(err){toast('⚠️ '+err.message)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function pushSync(){try{if(!('Notification' in window)||Notification.permission!=='granted'||!('PushManager' in window))return;const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});if(sub&&store.get('pushep')!==sub.endpoint+'|'+new Date().toDateString())api({a:'sub',ep:sub.endpoint},()=>store.set('pushep',sub.endpoint+'|'+new Date().toDateString()))}catch(e){}}
+setTimeout(pushSync,1500);
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='open-chat')openChatScreen()});
 if(location.hash==='#chat')setTimeout(openChatScreen,50);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();load()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();load();pushSync()}});
 setInterval(()=>{if(!document.hidden&&chatOpen)pull()},4000);
 setInterval(()=>{if(!document.hidden&&!chatOpen)pull()},30000);
 saveCfg();nbar();showBadge();pull();

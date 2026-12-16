@@ -601,8 +601,12 @@ async function saveCfg(){try{const c=await caches.open('tom-cfg');await c.put('c
 function nbar(){$('.nbar')&&$('.nbar').remove();let t='',fn=null;
  if(/iPhone|iPad/.test(navigator.userAgent)&&!standalone){t='📲 להתקנה: לחץ על כפתור השיתוף ⬆️ ואז "הוסף למסך הבית"';}
  else if('Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window&&Notification.permission!=='granted'){t='🔔 הפעל התראות מתום';fn=enablePush}
+ else if('Notification' in window&&'PushManager' in window&&Notification.permission==='granted'&&!store.get('pushok3')){t='🔔 לחץ כאן לתיקון ההתראות לאייפון';fn=fixPush}
  if(!t)return;const d=document.createElement('div');d.className='nbar';d.innerHTML='<span>'+t+'</span>'+(fn?'<b>הפעל</b>':'');if(fn)d.onclick=fn;$('#home').prepend(d)}
 function u8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))}
+async function fixPush(e){try{const reg=await navigator.serviceWorker.ready;try{await reg.showNotification('תום',{body:'בדיקה מהאפליקציה ✓',tag:'tom-local',icon:'icon-192.png'})}catch(x){}
+ let sub=await reg.pushManager.getSubscription();if(sub){try{await sub.unsubscribe()}catch(x){}}sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+ api({a:'sub',ep:sub.endpoint,replace:1},()=>{store.set('pushok3','1');store.set('pushep',sub.endpoint+'|'+new Date().toDateString());win('נרשמת מחדש 🔔 עכשיו נעל את הטלפון',e);nbar();setTimeout(()=>api({a:'testpush'},()=>{}),8000)})}catch(err){toast('⚠️ '+err.message)}}
 async function enablePush(e){try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('ההתראות לא אושרו');return}
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
  api({a:'sub',ep:sub.endpoint},()=>{win('התראות פעילות 🔔',e);nbar()})}catch(err){toast('⚠️ '+err.message)}}

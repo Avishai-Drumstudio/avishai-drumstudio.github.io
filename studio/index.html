@@ -176,7 +176,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261215095307';
+window.STUDIO_VERSION = '20261216121843';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -2014,7 +2014,7 @@ const docTapAction = (g, k, onPay, onDoc) => { const t = docTarget(g, k), st = d
    לשונית "נתונים": האפליקציה כותבת שורה לכל אירוע (כולל מצב התשלום והמסמכים).
    לשונית "בקשות": המזכירה כותבת בקשות → האפליקציה מציגה לאישור → רק אחרי אישור מבצעת ומסמנת "בוצע" / "נדחה". */
 const SM_TAB = { data: 'נתונים', rq: 'בקשות' };
-const SM_HEAD = ['id', 'סוג', 'תאריך', 'שעת באלנס', 'שעת התחלה', 'מקום', 'לקוח/זוג', 'הפקה', 'מחיר', 'מע"מ', 'סטטוס תשלום', 'חשבונית/קבלה', 'קוד לבוש', 'ציוד', 'רשימת שירים', 'מחליף', 'הערות', 'עודכן בתאריך', 'שעת סיום', 'כתובת', 'סה"כ לגבייה', 'תאריך תשלום'];
+const SM_HEAD = ['id', 'סוג', 'תאריך', 'שעת באלנס', 'שעת התחלה', 'מקום', 'לקוח/זוג', 'הפקה', 'מחיר', 'מע"מ', 'סטטוס תשלום', 'חשבונית/קבלה', 'קוד לבוש', 'ציוד', 'רשימת שירים', 'מחליף', 'הערות', 'עודכן בתאריך', 'שעת סיום', 'כתובת', 'סה"כ לגבייה', 'תאריך תשלום', 'תוספת מרחק'];
 const RQ_HEAD = ['id בקשה', 'פעולה', 'id אירוע', 'שדה', 'ערך', 'הערה', 'סטטוס', 'טופל בתאריך', 'תשובת האפליקציה'];
 const RQ_HELP = ['דוגמה', 'הוספה / עדכון / מחיקה', 'בהוספה ריק — האפליקציה תכתוב כאן את ה-id', 'שם עמודה מלשונית "נתונים"', 'הערך החדש', 'הסבר קצר לאבישי', 'ממתין', '', 'לבקשה עם כמה שדות: כמה שורות עם אותו id בקשה'];
 const VAT_TXT = { none: 'ללא', plus: '+ מע"מ', incl: 'כולל מע"מ' };
@@ -2022,7 +2022,7 @@ const docsText = g => [hasInv(g) && ('חשבונית מס' + (g.invNumber ? ' ' 
 const smBaseRow = (g, subs) => { const sub = g.subId && subs.find(x => x.id === g.subId);
   return [g.id, g.type || '', g.date || '', g.loadIn || '', g.start || '', g.venue || '', g.client || '', g.production || '', Number(g.fee) || 0, VAT_TXT[g.vat || 'none'] || '',
     Number(g.fee) > 0 ? payStatus(g) : 'ללא תשלום', docsText(g), g.dress || '', g.equipment || '', g.setlist || '', sub ? sub.name : g.needSub ? 'צריך מחליף' : '', g.notes || '', '',
-    g.end || '', g.address || '', Number(g.fee) > 0 ? Math.round(amt(g) * 100) / 100 : 0, g.paidDate || '']; };
+    g.end || '', g.address || '', Number(g.fee) > 0 ? Math.round(amt(g) * 100) / 100 : 0, g.paidDate || '', Number(g.travelFee) || 0]; };
 /* "עודכן בתאריך": נשמר לפי חתימה של כל שורה — משתנה רק כשמשהו באירוע השתנה */
 const SM_STAMP_KEY = 'studio-sheet-stamps';
 function smRows(gigs, subs) {

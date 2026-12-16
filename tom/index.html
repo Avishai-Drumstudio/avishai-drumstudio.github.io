@@ -615,7 +615,9 @@ async function pushSync(){try{if(!('Notification' in window)||Notification.permi
 setTimeout(pushSync,1500);
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='open-chat')openChatScreen()});
 if(location.hash==='#chat')setTimeout(openChatScreen,50);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();load();pushSync()}});
+async function gotoCheck(){try{const c=await caches.open('tom-cfg'),r=await c.match('goto');if(!r)return;const ts=+(await r.text());await c.delete('goto');if(Date.now()-ts<120000&&!chatOpen)openChatScreen()}catch(e){}}
+setTimeout(gotoCheck,300);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();load();pushSync();gotoCheck()}});
 setInterval(()=>{if(!document.hidden&&chatOpen)pull()},4000);
 setInterval(()=>{if(!document.hidden&&!chatOpen)pull()},30000);
 saveCfg();nbar();showBadge();pull();

@@ -610,14 +610,14 @@ async function fixPush(e){try{const reg=await navigator.serviceWorker.ready;try{
 async function enablePush(e){try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('ההתראות לא אושרו');return}
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
  api({a:'sub',ep:sub.endpoint},()=>{win('התראות פעילות 🔔',e);nbar()})}catch(err){toast('⚠️ '+err.message)}}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{window._swr=r;r.update().catch(()=>{})}).catch(()=>{});
+if('serviceWorker' in navigator)(navigator.serviceWorker.controller&&navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window._rl){window._rl=1;location.replace(location.pathname+location.search+(chatOpen?'#chat':''))}}),navigator.serviceWorker).register('sw.js',{updateViaCache:'none'}).then(r=>{window._swr=r;r.update().catch(()=>{})}).catch(()=>{});
 async function pushSync(){try{if(!('Notification' in window)||Notification.permission!=='granted'||!('PushManager' in window))return;const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});if(sub&&store.get('pushep')!==sub.endpoint+'|'+new Date().toDateString())api({a:'sub',ep:sub.endpoint},()=>store.set('pushep',sub.endpoint+'|'+new Date().toDateString()))}catch(e){}}
 setTimeout(pushSync,1500);
 function jumpMsg(id){if(!id)return;let n=0;const go=()=>{const o=document.querySelector('#cl [data-bid="'+CSS.escape(id)+'"]');if(o){stickBottom=0;o.scrollIntoView({block:'center'});o.classList.remove('fl');void o.offsetWidth;o.classList.add('fl');[600,1500].forEach(t=>setTimeout(()=>{const q=document.querySelector('#cl [data-bid="'+CSS.escape(id)+'"]');if(q){stickBottom=0;q.scrollIntoView({block:'center'});if(!q.classList.contains('fl'))q.classList.add('fl')}},t))}else if(++n<15)setTimeout(go,300)};setTimeout(go,250)}
 function openAt(id){if(!chatOpen)openChatScreen();jumpMsg(id)}
-navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data;if(d==='open-chat')openChatScreen();else if(d&&d.open==='chat')openAt(d.id)});
+navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{const d=e.data;if(d==='open-chat'){if(!chatOpen)openChatScreen()}else if(d&&d.open==='chat')openAt(d.id)});
 if(location.hash==='#chat')setTimeout(openChatScreen,50);
-async function gotoCheck(){try{const c=await caches.open('tom-cfg'),r=await c.match('goto');if(!r)return;let g={};try{g=JSON.parse(await r.text())}catch(x){}if(typeof g==='number')g={t:g};await c.delete('goto');if(Date.now()-(g.t||0)<120000)openAt(g.id)}catch(e){}}
+async function gotoCheck(){try{const c=await caches.open('tom-cfg'),r=await c.match('goto');if(!r)return;const ts=+(await r.text());let id='';try{const q=await c.match('gotoid');if(q)id=await q.text()}catch(x){}await c.delete('goto');await c.delete('gotoid');if(Date.now()-ts<120000)openAt(id)}catch(e){}}
 setTimeout(gotoCheck,300);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();load();pushSync();gotoCheck();try{window._swr&&window._swr.update()}catch(e){}}});
 setInterval(()=>{if(!document.hidden&&chatOpen)pull()},4000);

@@ -635,7 +635,7 @@ $('#bell').addEventListener('click',e=>{e.stopPropagation();openDrw()});
 dwbg.onclick=closeDrw;$('#dwX').onclick=closeDrw;
 $('#dwAll').onclick=e=>{FEED.forEach(x=>{if(isUn(x))READ[x.id]=1});store.set('read',JSON.stringify(READ));showBadge();drawDrw();win('הכל נקרא ✓',e)};
 $('#dwChat').onclick=()=>{closeDrw();openChatScreen()};
-$('#dwl').addEventListener('click',e=>{const n=e.target.closest('[data-nid]');if(!n)return;n.classList.toggle('open');if(n.classList.contains('un')){READ[n.dataset.nid]=1;store.set('read',JSON.stringify(READ));n.classList.remove('un');showBadge()}});
+$('#dwl').addEventListener('click',e=>{const n=e.target.closest('[data-nid]');if(!n)return;const id=n.dataset.nid;if(n.classList.contains('un')){READ[id]=1;store.set('read',JSON.stringify(READ));n.classList.remove('un');showBadge()}closeDrw();openAt(id)});
 
 /* ---- משיכה למטה לרענון ---- */
 (function(){const ptr=$('#ptr');let y0=null,el=null,dy=0,busy=false;

@@ -55,6 +55,7 @@ End commit messages with the attribution lines the session gives you.
   (`__studioBackups.snap`, slots backup-pre-0..9) → `rqApply` → status בוצע / נדחה. Executed ids kept in `config.rqDone`.
 - New gig fields: `dress` (קוד לבוש), `production` (הפקה), `setlist` (רשימת שירים).
 - One alerts window (`SecretaryInbox`, opened by 🔔 in the header, the "📋" button, or by itself once per app open after the first
+  [boot: a solid loading layer ("בודק מה המזכירה ביקשה…", `boot`) hides the calendar until alerts are ready, max 9s — so the window comes first]
   secretary sync finished — `alertsReady`): secretary requests one by one (no "approve all"), stable list (`inboxRows`: new requests
   appended, handled ones stay in place marked ✓ אושר / ✗ נדחה), tap a request for details; then "עוד התראות" (🔌, 💰 שולם? with buttons,
   🚨 needs sub, 📅 pending sync, ⏰ overdue). No automatic calendar jump; "📅 הצג ביומן" minimizes to a pill and blinks the day

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://www.gstatic.com"><link rel="preconnect" href="https://firestore.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=f516c078" onerror="if(!this.dataset.r){this.dataset.r=1;this.href='app.css?r='+Date.now()}">
+<link rel="stylesheet" href="app.css?v=26d877c1" onerror="if(!this.dataset.r){this.dataset.r=1;this.href='app.css?r='+Date.now()}">
 <style>
 :root {
   --bg: #140d2b; --glow-pct: 100%;
@@ -176,7 +176,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261216121843';
+window.STUDIO_VERSION = '20261219232019';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -3871,7 +3871,12 @@ function App() {
   /* בכניסה לאפליקציה: אם יש התראות חשובות — המגירה נפתחת לבד פעם אחת */
   /* בפתיחה: מחכים שכל ההתראות מוכנות (כולל בדיקת המזכירה), ואז חלון אחד קופץ — פעם אחת */
   const alertsReady = !!lastSync && (!window.SM_SHEET_ID || sec.at > 0 || sec.status === 'need');
-  useEffect(() => { if (alertsAuto.current || !alertsReady || !alertN || (lockOn && appLocked)) return; const h = setTimeout(() => { alertsAuto.current = true; setInboxOpen(true); setInboxMin(false); }, 600); return () => clearTimeout(h); }, [alertsReady, alertN, lockOn, appLocked]);
+  /* "פתיחה": עד שההתראות מוכנות מסך טעינה מכסה את היומן, ואם יש מה לאשר — המזכירה קופצת לפני שרואים את היומן */
+  const [boot, setBoot] = useState(true);
+  useEffect(() => { const h = setTimeout(() => setBoot(false), 9000); return () => clearTimeout(h); }, []);
+  useEffect(() => { if (alertsAuto.current || !alertsReady || (lockOn && appLocked)) return; alertsAuto.current = true;
+    if (alertN) { setInboxOpen(true); setInboxMin(false); } else setBoot(false); }, [alertsReady, alertN, lockOn, appLocked]);
+  useEffect(() => { if (!inboxOpen && alertsAuto.current) setBoot(false); }, [inboxOpen]);
   useEffect(() => { const f = () => { try {
       if (document.visibilityState === 'hidden') sessionStorage.setItem(LOCK_KEY, String(Date.now()));
       else if (Date.now() - (Number(sessionStorage.getItem(LOCK_KEY)) || 0) > 10 * 60000) setAppLocked(true);
@@ -4180,6 +4185,11 @@ function App() {
       ${lockOn && appLocked && html`<${AppLock} admin=${data.admin} pin=${(data.config || {}).pin} onOk=${() => appUnlocked(data.admin.hash)} onSetPin=${pin => setData(d => Object.assign({}, d, { config: Object.assign({}, d.config, { pin }) }))} />`}
       ${login && html`<${AdminLogin} adminData=${data.admin} mode=${login} onSuccess=${onLoggedIn} onSetPassword=${onSetPassword} onClose=${() => setLogin(null)} />`}
       ${payQ && !(lockOn && appLocked) && html`<${PayCheck} list=${payQ} onAnswer=${payAnswer} onClose=${() => setPayQ(null)} />`}
+      ${boot && !(lockOn && appLocked) && html`<div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4" style=${{ background: 'var(--bg)' }} aria-live="polite">
+        ${!inboxOpen && html`<div className="pop flex flex-col items-center gap-3 text-center"><span className="text-5xl" aria-hidden="true">📋</span>
+          <p className="text-lg font-bold">בודק מה המזכירה ביקשה…</p><span className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--glass-line)] border-t-[#7c3aed]" aria-hidden="true"></span>
+          <button onClick=${() => setBoot(false)} className="mt-4 text-sm text-muted underline">דלג ליומן</button></div>`}
+      </div>`}
       ${inboxOpen && !inboxMin && html`<${SecretaryInbox} rows=${inboxRows} alerts=${alerts} data=${data} busy=${secBusy} badgeAsk=${badgeAsk} onDecide=${secDecide} onShow=${h => { setInboxMin(true); showOnCal(h); }} onClose=${closeInbox} />`}
       ${inboxOpen && inboxMin && html`<div className="fixed inset-x-0 z-40 flex justify-center px-4" style=${{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 6rem)' }}>
         <button onClick=${() => setInboxMin(false)} className="pop relative flex items-center gap-2 whitespace-nowrap rounded-full grad px-5 py-3 text-sm font-bold shadow-2xl">📋 ${sec.list.length ? sec.list.length + ' בקשות ממתינות' : 'הכול טופל ✓'} · חזרה ⌃

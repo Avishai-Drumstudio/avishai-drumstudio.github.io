@@ -365,7 +365,7 @@ let D=null;
 function api(a,cb,eb){if(!K){toast('⚠️ פתח את האפליקציה מהקישור שתום שלח');eb&&eb();return}const q=new URLSearchParams(Object.assign({k:K},a,{a:a.a||a.action}));
  fetch(API+'?'+q.toString()).then(r=>r.json()).then(r=>{if(r&&r.error){toast('⚠️ '+r.error);eb&&eb(r);return}cb&&cb(r)}).catch(e=>{toast('⚠️ אין חיבור');eb&&eb(e)})}
 function post(body){return fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({k:K},body))})}
-function load(){api({action:'office'},d=>{D=d;store.set('office',JSON.stringify(d));render()})}
+let LT=null;function load(n){n=n||0;clearTimeout(LT);const again=()=>{if(n<5)LT=setTimeout(()=>load(n+1),[3e3,8e3,2e4,6e4,18e4][n])};api({action:'office'},d=>{const o=D,emp=x=>!x||!x.length;if(!d||!d.today||(o&&(!emp(o.owed)||!emp(o.week))&&emp(d.owed)&&emp(d.week))){again();return}D=d;store.set('office',JSON.stringify(d));render();if(typeof curRoom!=='undefined'&&curRoom&&typeof fillRoom==='function')fillRoom(curRoom)},again)}
 /* ---- נצנצים ---- */
 const fx=$('#fx'),g=fx.getContext('2d');let P=[];
 const fit=()=>{fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio};fit();addEventListener('resize',fit);

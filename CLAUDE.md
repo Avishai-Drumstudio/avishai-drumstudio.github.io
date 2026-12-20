@@ -61,6 +61,9 @@ End commit messages with the attribution lines the session gives you.
   🚨 needs sub, 📅 pending sync, ⏰ overdue). No automatic calendar jump; "📅 הצג ביומן" minimizes to a pill and blinks the day
   (`CalendarView` prop `focus`). Sheet writes after a decision run in the background queue (`smQ`). Requests with status "מאושר"
   (approved in Tom) are NOT auto-applied any more — Avishai wants to tap each one; they show "כבר אישרת אצל תום".
+  Speed: on open `secSync` reads "בקשות" first and shows them; tabs/stale marks/"נתונים" rewrite go to the background queue. An expired
+  sheet token on open triggers a silent renew (`__sheetAuth(true)`, prompt=none, at most every 30 min); if Google needs a tap the window
+  shows 🔌. Approve is instant (backup snapshot runs in the background, once per 2 min). "✓ אשר הכול" sits at the bottom of the list.
   Alert count → red badge on 🔔 and `navigator.setAppBadge` (iOS needs notification permission, updates only while the app runs).
 - "💰 שולם?" popup (`PayCheck`): on app open, gigs from the last 2 days (today only after its end time) with fee > 0, not paid,
   not in `config.payAsk`, not in a pending secretary request → 💵 מזומן / 🏦 העברה (paidDate=today + method) / ❌ עוד לא (payAsk[id]).

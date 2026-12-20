@@ -176,7 +176,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261219232019';
+window.STUDIO_VERSION = '20261220095446';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -420,12 +420,16 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;opa
   try { shTok = JSON.parse(localStorage.getItem(SHTOK_KEY) || 'null'); } catch (e) {}
   window.__sheetToken = function () { return shTok && shTok.t && shTok.exp > Date.now() ? shTok.t : null; };
   window.__sheetDrop = function () { shTok = null; try { localStorage.removeItem(SHTOK_KEY); } catch (e) {} };
-  window.__sheetAuth = function () {
+  /* silent=true: חידוש שקט בפתיחת האפליקציה (prompt=none) — בלי מסכים, ואם צריך אישור חוזרים בלי לנסות שוב לחצי שעה */
+  window.__sheetSilentOk = function () { try { return Date.now() - (Number(localStorage.getItem('studio-sheet-silent')) || 0) > 30 * 60000; } catch (e) { return false; } };
+  window.__sheetAuth = function (silent) {
     if (!window.GOOGLE_CLIENT_ID) return false;
     var st = 'sh' + Math.random().toString(36).slice(2), hint = rememberedCal();
-    try { localStorage.setItem('studio-sheet-st', st); localStorage.setItem('studio-sheet-resume', '1'); } catch (e) {}
+    if (silent && !hint) return false;
+    try { localStorage.setItem('studio-sheet-st', st); localStorage.setItem('studio-sheet-resume', silent ? 's' : '1'); if (silent) localStorage.setItem('studio-sheet-silent', String(Date.now())); } catch (e) {}
     var q = { client_id: window.GOOGLE_CLIENT_ID, redirect_uri: REDIR, response_type: 'token', scope: 'https://www.googleapis.com/auth/spreadsheets', state: st };
     if (hint) q.login_hint = hint; else q.prompt = 'select_account';
+    if (silent) q.prompt = 'none';
     location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(q).toString());
     return true;
   };
@@ -441,8 +445,8 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;opa
       try { localStorage.setItem(SHTOK_KEY, JSON.stringify(shTok)); } catch (e) {}
       window.__sheetAuthErr = '';
     } else {
-      try { localStorage.removeItem('studio-sheet-resume'); } catch (e) {}
-      window.__sheetAuthErr = p.get('error') || 'unknown';
+      var wasSilent = false; try { wasSilent = localStorage.getItem('studio-sheet-resume') === 's'; localStorage.removeItem('studio-sheet-resume'); } catch (e) {}
+      window.__sheetAuthErr = wasSilent ? '' : (p.get('error') || 'unknown');
     }
   })();
   function toastMsg(m) { var t = document.createElement('div'); t.textContent = m; t.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:50%;transform:translateX(-50%);z-index:9999;padding:10px 18px;border-radius:999px;background:#222;color:#fff;font:600 14px Rubik,system-ui,sans-serif;direction:rtl'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3500); }
@@ -2225,6 +2229,7 @@ function SecretaryInbox({ rows, alerts, data, busy, onDecide, onShow, onClose, b
       ${a.actions && html`<div className="mt-2 grid gap-2" style=${{ gridTemplateColumns: 'repeat(' + a.actions.length + ', minmax(0,1fr))' }}>${a.actions.map((x, i) => html`<button key=${i} onClick=${x.on} className=${'rounded-xl px-2 py-2.5 text-xs font-bold ' + (x.main ? 'grad' : 'glass-soft')}>${x.label}</button>`)}</div>`}
     </div>`)}</div>`}
     ${!rows.length && !other.length && html`<${Empty}>אין התראות 🙌<//>`}
+    ${rows.filter(r => r.st === 'pending' && !r.q.err).length > 1 && html`<button disabled=${busy} onClick=${() => onDecide(rows.filter(r => r.st === 'pending' && !r.q.err).map(r => r.q), true)} className="mt-5 w-full rounded-3xl grad px-4 py-4 text-lg font-bold disabled:opacity-60">✓ אשר הכול (${rows.filter(r => r.st === 'pending' && !r.q.err).length})</button>`}
     <div className="mt-5 flex gap-2">
       <${Btn} className="flex-1" onClick=${onClose}>סגירה<//>
       ${badgeAsk && html`<${Btn} onClick=${badgeAsk}>🔴 מספר על האייקון<//>`}
@@ -3649,18 +3654,19 @@ function App() {
     if (!window.SM_SHEET_ID || smLock.current) return;
     if (!(window.__sheetToken && window.__sheetToken())) {
       if (manual) { if (!(window.__sheetAuth && window.__sheetAuth())) setSec(s => Object.assign({}, s, { status: 'error', error: 'חסר חיבור לגוגל באפליקציה.' })); }
+      else if (window.__sheetSilentOk && window.__sheetSilentOk() && window.__sheetAuth && window.__sheetAuth(true)) return; // חידוש שקט — חוזרים עם טוקן
       else setSec(s => Object.assign({}, s, { status: 'need' }));
       return;
     }
     smLock.current = true; setSec(s => Object.assign({}, s, { status: 'working', error: '' }));
     try {
-      await smEnsureTabs();
-      const d = dataRef.current, list = rqParse(await smReadRequests(), d);
+      /* מהיר: קודם קוראים את הבקשות ומציגים; כל השאר (לשוניות, סימונים, כתיבת "נתונים") ברקע */
+      let rows; try { rows = await smReadRequests(); } catch (e) { if (e && e.code === 'no_token') throw e; await smEnsureTabs(); rows = await smReadRequests(); }
+      const d = dataRef.current, list = rqParse(rows, d);
       const stale = list.filter(q => q.done); // כבר בוצעו בעבר אבל הגיליון לא סומן (למשל נפל האינטרנט באמצע)
-      if (stale.length) await smMark(stale.map(q => ({ rows: q.rows, status: 'בוצע', note: 'בוצע קודם' })));
       const pend = list.filter(q => !q.done && !smGone.current.has(q.id));
-      await secWriteData(d);
       setSec({ status: 'ok', at: Date.now(), error: '', list: pend }); secAuto(pend);
+      smQ.current = smQ.current.then(() => stale.length ? smMark(stale.map(q => ({ rows: q.rows, status: 'בוצע', note: 'בוצע קודם' }))) : null).then(() => secWriteData(dataRef.current)).catch(() => {});
       if (pend.length && manual) { pend.forEach(q => smSeen.current.add(q.id)); setInboxOpen(true); }
       else if (pend.length) smShowNew(pend);
       else if (manual) setToast('📋 המזכירה מעודכנת · אין בקשות חדשות');
@@ -3673,14 +3679,14 @@ function App() {
   window.__secSyncSilent = () => secSync(false);
   /* בקשות שאבישי כבר אישר אצל תום (סטטוס "מאושר") — מתבצעות לבד, עם גיבוי לפני */
   const secAuto = () => {}; // אבישי ביקש לאשר כל בקשה בעצמו — גם מה שאושר אצל תום מחכה ללחיצה שלו
-  const smQ = useRef(Promise.resolve()), smGone = useRef(new Set());
+  const smQ = useRef(Promise.resolve()), smGone = useRef(new Set()), smSnapAt = useRef(0);
   const secDecide = async (qs, approve, silent) => {
     if (secBusyRef.current) return; secBusyRef.current = true; setSecBusy(true);
     try {
       let d = dataRef.current, results = [], doneIds = [];
       if (approve) {
-        try { await window.__studioBackups.snap(d, 'לפני בקשות מהמזכירה'); }
-        catch (e) { setToast('⚠️ הגיבוי לפני השינוי נכשל — לא בוצע כלום. נסה שוב.'); return; }
+        /* גיבוי של המצב שלפני השינוי — ברקע (לא מעכב את הלחיצה), פעם בכל פתיחת חלון / כל 2 דקות */
+        if (Date.now() - smSnapAt.current > 120000) { smSnapAt.current = Date.now(); const pre = d; window.__studioBackups.snap(pre, 'לפני בקשות מהמזכירה').catch(() => { smSnapAt.current = 0; setToast('⚠️ הגיבוי בענן לא נשמר — יש גיבוי מקומי בטלפון'); }); }
         const d0 = d, hs = [];
         qs.forEach(q => { const text = rqSummary(q, d0);
           try { const r = rqApply(d, q); d = r.data; doneIds.push(q.id); results.push({ rows: q.rows, status: 'בוצע', note: r.newId ? 'נוסף אירוע' : 'בוצע', newId: r.newId });
@@ -3696,8 +3702,8 @@ function App() {
       smQ.current = smQ.current.then(() => smMark(results)).then(() => secWriteData(dataRef.current))
         .catch(e => setToast('⚠️ ' + (approve ? 'בוצע באפליקציה, אבל ' : '') + 'הגיליון לא עודכן: ' + smErrText(e)));
       const ok = results.filter(r => r.status === 'בוצע').length, bad = results.length - ok;
-      setToast(silent ? '🤖 תום עדכן ' + ok + ' שינויים שאישרת' + (bad ? ' · ' + bad + ' נכשלו' : '') : approve ? '📋 בוצעו ' + ok + ' בקשות' + (bad ? ' · ' + bad + ' נכשלו' : '') + ' · נשמר גיבוי' : '📋 נדחו ' + results.length + ' בקשות');
-      if (approve && ok) { if (!silent) setTimeout(() => celebrate('gig'), 120); if (window.__gcalReady && window.__gcalReady()) setTimeout(() => runSyncRef.current && runSyncRef.current(), 700); } // ישר גם ליומן גוגל (רק אם מחובר — בלי לצאת מהמסך)
+      if (silent || qs.length > 1 || bad) setToast(silent ? '🤖 תום עדכן ' + ok + ' שינויים שאישרת' + (bad ? ' · ' + bad + ' נכשלו' : '') : approve ? '📋 בוצעו ' + ok + ' בקשות' + (bad ? ' · ' + bad + ' נכשלו' : '') : '📋 נדחו ' + results.length + ' בקשות');
+      if (approve && ok) { if (!silent && qs.length > 1) setTimeout(() => celebrate('gig'), 120); if (window.__gcalReady && window.__gcalReady()) setTimeout(() => runSyncRef.current && runSyncRef.current(), 700); } // ישר גם ליומן גוגל (רק אם מחובר — בלי לצאת מהמסך)
     } finally { secBusyRef.current = false; setSecBusy(false); }
   };
   const secDecideRef = useRef(null); secDecideRef.current = secDecide;
@@ -3816,7 +3822,7 @@ function App() {
   const alerts = useMemo(() => {
     const out = [], t0 = todayISO(), skip = new Set(); sec.list.forEach(q => (q.ids || []).forEach(x => skip.add(x)));
     if (smN) out.push({ key: 'rq', icon: '📋', count: smN, text: 'המזכירה מבקשת ' + (smN === 1 ? 'בקשה אחת' : smN + ' בקשות'), sub: 'לחץ לאישור או דחייה', go: null });
-    if (window.SM_SHEET_ID && (sec.status === 'need' && sec.at || sec.status === 'error')) out.push({ key: 'sh', icon: '🔌', count: 1, text: sec.status === 'error' ? 'החיבור למזכירה נכשל' : 'החיבור למזכירה פג', sub: sec.status === 'error' ? sec.error : 'לחץ לחיבור מחדש', go: () => { closeInbox(); secSync(true); } });
+    if (window.SM_SHEET_ID && (sec.status === 'need' || sec.status === 'error')) out.push({ key: 'sh', icon: '🔌', count: 1, text: sec.status === 'error' ? 'החיבור למזכירה נכשל' : 'החיבור למזכירה פג', sub: sec.status === 'error' ? sec.error : 'לחץ לחיבור מחדש', go: () => { closeInbox(); secSync(true); } });
     if (unlocked) payCheckList(gigs, data.config, skip).forEach(g => out.push({ key: 'pay' + g.id, icon: '💰', count: 1, text: 'שולם? ' + shortDate(g.date) + ' ' + gigLine(g), sub: money(amt(g)),
       actions: [{ label: '💵 מזומן', main: 1, on: () => payAnswer(g, 'מזומן') }, { label: '🏦 העברה', main: 1, on: () => payAnswer(g, 'העברה בנקאית') }, { label: '❌ עוד לא', on: () => payAnswer(g, '') }] }));
     gigs.filter(g => needsSub(g) && g.date <= addDays(t0, 30)).sort((a, b) => a.date.localeCompare(b.date)).forEach(g => out.push({ key: 'ns' + g.id, icon: '🚨', count: 1, text: 'צריך מחליף: ' + gigLine(g), sub: fmtDay(g.date), go: () => { closeInbox(); setOpenId(g.id); } }));

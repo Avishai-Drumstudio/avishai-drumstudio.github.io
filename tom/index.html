@@ -362,8 +362,9 @@ const kils=n=>(n=+n||0)>=10000?'₪'+(n/1000).toFixed(1).replace(/\.0$/,'')+'K':
 const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
 let D=null;
 /* ---- תקשורת עם תום ---- */
+function authBar(on){let b=document.getElementById('authbar');if(!on){b&&b.remove();return}if(b)return;b=document.createElement('a');b.id='authbar';b.href='https://script.google.com/d/1e_6AFAzVPnx0rH8sqqS8A1GkBN99AxroJ5-eHX5VtMimYL81h98miLFL/edit';b.target='_blank';b.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:10px;right:10px;z-index:9999;background:#e5243b;color:#fff;padding:12px 14px;border-radius:14px;font-weight:700;text-align:center;text-decoration:none;box-shadow:0 6px 20px #0006';b.textContent='⚠️ תום מנותק מגוגל – לחץ כאן, ▶ הפעלה ואשר הרשאות';document.body.appendChild(b)}
 function api(a,cb,eb){if(!K){toast('⚠️ פתח את האפליקציה מהקישור שתום שלח');eb&&eb();return}const q=new URLSearchParams(Object.assign({k:K},a,{a:a.a||a.action}));
- fetch(API+'?'+q.toString()).then(r=>r.json()).then(r=>{if(r&&r.error){toast('⚠️ '+r.error);eb&&eb(r);return}cb&&cb(r)}).catch(e=>{toast('⚠️ אין חיבור');eb&&eb(e)})}
+ fetch(API+'?'+q.toString()).then(r=>r.text()).then(t=>{try{const j=JSON.parse(t);authBar(0);return j}catch(x){if(/permission|הרשאה|authoriz/i.test(t))authBar(1);throw x}}).then(r=>{if(r&&r.error){toast('⚠️ '+r.error);eb&&eb(r);return}cb&&cb(r)}).catch(e=>{toast('⚠️ אין חיבור');eb&&eb(e)})}
 function post(body){return fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({k:K},body))})}
 let LT=null;function load(n){n=n||0;clearTimeout(LT);const again=()=>{if(n<5)LT=setTimeout(()=>load(n+1),[3e3,8e3,2e4,6e4,18e4][n])};api({action:'office'},d=>{const o=D,emp=x=>!x||!x.length;if(!d||!d.today||(o&&(!emp(o.owed)||!emp(o.week))&&emp(d.owed)&&emp(d.week))){again();return}D=d;store.set('office',JSON.stringify(d));render();if(typeof curRoom!=='undefined'&&curRoom&&typeof fillRoom==='function')fillRoom(curRoom)},again)}
 /* ---- נצנצים ---- */

@@ -521,8 +521,13 @@ cin.addEventListener('input',()=>{$('#sug').classList.toggle('hide',!!cin.value.
 $('#cclaude').onclick=()=>{const t=cin.value.trim();if(!t){toast('כתוב קודם מה לשאול את קלוד 🧠');return}cin.value='';cin.dispatchEvent(new Event('input'));localMsg('🧠 '+t);api({a:'to_claude',text:t,since:lastId()},r=>{settle();merge(r.items);waiting=0;drawFeed();markSeen();setTimeout(load,1000)},()=>{waiting=0;drawFeed()})};
 $('#csnd').onclick=()=>{const t=cin.value;cin.value='';cin.dispatchEvent(new Event('input'));chatSend(t)};
 cin.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();$('#csnd').click()}});
-cl.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;stickBottom=1;USED[b.parentNode.dataset.mid]=b.dataset.cb;store.set('used',JSON.stringify(USED));b.parentNode.classList.add('used');burst(e.clientX,e.clientY,30);waiting=1;drawFeed();
- api({a:'cb',data:b.dataset.cb,label:b.textContent,since:lastId()},r=>{settle();merge(r.items);waiting=0;drawFeed();markSeen();setTimeout(load,1000)},()=>{waiting=0;drawFeed()})});
+cl.addEventListener('click',e=>{const b=e.target.closest('[data-cb]');if(!b)return;const mid=b.parentNode.dataset.mid;stickBottom=0;
+ const anc=()=>cl.querySelector('[data-bid="'+CSS.escape(mid)+'"]')||cl.querySelector('[data-mid="'+CSS.escape(mid)+'"]');
+ const keep=fn=>{const a=anc(),y=a?a.getBoundingClientRect().top:null;fn();const a2=anc();if(a2&&y!=null)cl.scrollTop+=a2.getBoundingClientRect().top-y;stickBottom=0};
+ USED[mid]=b.dataset.cb;store.set('used',JSON.stringify(USED));b.parentNode.classList.add('used');burst(e.clientX,e.clientY,30);keep(()=>{waiting=1;drawFeed()});
+ api({a:'cb',data:b.dataset.cb,label:b.textContent,since:lastId()},r=>{keep(()=>{settle();merge(r.items);waiting=0;drawFeed()});markSeen();
+  setTimeout(()=>{const a=anc();if(!a)return;let n=a.closest('[data-bid]')||a;n=n.nextElementSibling;while(n&&!(n.dataset&&n.dataset.bid))n=n.nextElementSibling;if(!n)return;const c=cl.getBoundingClientRect(),r1=n.getBoundingClientRect(),at=a.getBoundingClientRect().top-c.top;if(r1.top>c.bottom-90){cl.scrollBy({top:Math.max(0,Math.min(r1.top-(c.bottom-160),at-8)),behavior:'smooth'})}},120);
+  setTimeout(load,1000)},()=>{keep(()=>{waiting=0;drawFeed()})})});
 // מחכה לתשובה אחרי הקלטה/תמונה
 function awaitReply(){let n=0;const t=setInterval(()=>{n++;pull(()=>{if(!waiting||n>40){clearInterval(t);if(n>40){waiting=0;drawFeed()}}})},2500)}
 /* הקלטה – כמו בוואטסאפ */

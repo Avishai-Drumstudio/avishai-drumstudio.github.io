@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://www.gstatic.com"><link rel="preconnect" href="https://firestore.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=26d877c1" onerror="if(!this.dataset.r){this.dataset.r=1;this.href='app.css?r='+Date.now()}">
+<link rel="stylesheet" href="app.css?v=f84e40a2" onerror="if(!this.dataset.r){this.dataset.r=1;this.href='app.css?r='+Date.now()}">
 <style>
 :root {
   --bg: #140d2b; --glow-pct: 100%;
@@ -131,6 +131,13 @@ button, a, [role="button"] { touch-action: manipulation; }
 @keyframes needPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(230,255,0,.95); } 50% { box-shadow: 0 0 0 6px rgba(230,255,0,0); } }
 .needsub-cell { outline: 3px solid #e6ff00; outline-offset: -1px; }
 @keyframes focusBlink { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.95); outline-color: #ef4444; } 50% { box-shadow: 0 0 0 9px rgba(239,68,68,0); outline-color: transparent; } }
+.tdots span { display:inline-block; width:9px; height:9px; margin:0 3px; border-radius:50%; background:currentColor; opacity:.35; animation: tdot 1.1s infinite ease-in-out; }
+.tdots span:nth-child(2) { animation-delay: .15s; } .tdots span:nth-child(3) { animation-delay: .3s; }
+@keyframes tdot { 0%,60%,100% { transform: translateY(0); opacity:.35; } 30% { transform: translateY(-7px); opacity:1; } }
+@keyframes bootOut { to { opacity: 0; transform: scale(1.03); } }
+.boot-out { animation: bootOut .35s ease-in .9s forwards; }
+@keyframes checkPop { 0% { transform: scale(.4); opacity:0; } 60% { transform: scale(1.15); opacity:1; } 100% { transform: scale(1); } }
+.check-pop { animation: checkPop .45s cubic-bezier(.2,.9,.3,1.3) both; }
 .focus-blink { outline: 3px solid #ef4444; outline-offset: -1px; animation: focusBlink .8s ease-in-out 8; z-index: 3; }
 @keyframes drawerIn { from { transform: translateX(105%); } to { transform: none; } }
 .drawer-in { animation: drawerIn .28s cubic-bezier(.2,.8,.2,1); }
@@ -176,7 +183,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261220095446';
+window.STUDIO_VERSION = '20261220095836';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -418,6 +425,13 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;opa
   /* ===== גיליון המזכירה: טוקן נפרד לגמרי מהיומן (הרשאת Sheets בלבד) — כך תקלה בגיליון לא נוגעת ביומן ===== */
   var SHTOK_KEY = 'studio-sheet-tok', shTok = null;
   try { shTok = JSON.parse(localStorage.getItem(SHTOK_KEY) || 'null'); } catch (e) {}
+  /* קריאה מוקדמת של "בקשות" כבר בטעינת הדף — במקביל לטעינת הנתונים */
+  document.addEventListener('DOMContentLoaded', function () {
+    var t = window.__sheetToken && window.__sheetToken(); if (!t || !window.SM_SHEET_ID) return;
+    window.__smPre = fetch('https://sheets.googleapis.com/v4/spreadsheets/' + window.SM_SHEET_ID + '/values/' + encodeURIComponent('בקשות!A2:I3000'), { headers: { Authorization: 'Bearer ' + t } })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+    window.__smPre.catch(function () {});
+  });
   window.__sheetToken = function () { return shTok && shTok.t && shTok.exp > Date.now() ? shTok.t : null; };
   window.__sheetDrop = function () { shTok = null; try { localStorage.removeItem(SHTOK_KEY); } catch (e) {} };
   /* silent=true: חידוש שקט בפתיחת האפליקציה (prompt=none) — בלי מסכים, ואם צריך אישור חוזרים בלי לנסות שוב לחצי שעה */
@@ -2066,7 +2080,10 @@ async function smWriteData(rows) {
   await smCall('POST', '/values/' + encodeURIComponent(SM_TAB.data + '!A:Z') + ':clear', {});
   await smCall('PUT', '/values/' + encodeURIComponent(SM_TAB.data + '!A1') + '?valueInputOption=RAW', { values: rows });
 }
-async function smReadRequests() { const j = await smCall('GET', '/values/' + encodeURIComponent(SM_TAB.rq + '!A2:I3000')); return j.values || []; }
+async function smReadRequests() {
+  const pre = window.__smPre; window.__smPre = null;
+  if (pre) { try { const j = await pre; return j.values || []; } catch (e) {} }
+  const j = await smCall('GET', '/values/' + encodeURIComponent(SM_TAB.rq + '!A2:I3000')); return j.values || []; }
 /* כותב סטטוס לכל שורה של הבקשה: G=סטטוס, H=תאריך, I=תשובה. בהוספה — גם את ה-id החדש בעמודה C */
 async function smMark(list) {
   if (!list.length) return; const stamp = new Date().toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }), data = [];
@@ -2202,6 +2219,7 @@ function SecretaryInbox({ rows, alerts, data, busy, onDecide, onShow, onClose, b
   const pend = rows.filter(r => r.st === 'pending').length, other = alerts.filter(a => a.key !== 'rq');
   const stTxt = { ok: '✓ אושר', rej: '✗ נדחה', err: '⚠️ לא בוצע', gone: 'טופל כבר' };
   return html`<${Modal} title=${'🔔 התראות' + (pend + other.filter(a => a.count).length ? ' (' + (pend + other.filter(a => a.count).length) + ')' : '')} onClose=${onClose} wide>
+    ${rows.length === 0 && window.SM_SHEET_ID && html`<p className="mb-3 flex items-center gap-2 rounded-2xl glass-soft p-3 text-sm font-semibold"><span className="flex h-6 w-6 items-center justify-center rounded-full text-xs text-white" style=${{ background: '#22c55e' }}>✓</span>אין בקשות חדשות מהמזכירה</p>`}
     ${rows.length > 0 && html`<h3 className="mb-2 text-sm font-semibold text-muted">📋 המזכירה מבקשת${pend ? ' · ' + pend + ' ממתינות' : ''}</h3>
     <ul className="space-y-2">${rows.map(({ q, st, date, note }) => html`<li key=${q.id} className=${'rounded-2xl p-3 transition-colors ' + (st === 'ok' ? 'glass-soft ring-2 ring-[var(--ok)]' : st === 'pending' ? 'glass-soft' + (q.err ? ' ring-1 ring-[var(--bad)]' : '') : 'glass-soft opacity-60')}>
       <button onClick=${() => setOpen(o => o === q.id ? null : q.id)} aria-expanded=${open === q.id} className="flex w-full items-start gap-2 text-right">
@@ -3623,6 +3641,7 @@ function App() {
   /* ===== גיליון המזכירה — סנכרון מלא בפתיחה ובכפתור; בדיקת בקשות כל 5 שניות כשהאפליקציה פתוחה ובכל חזרה אליה ===== */
   const [sec, setSec] = useState({ status: '', at: 0, error: '', list: [] });
   const [inboxOpen, setInboxOpen] = useState(false), [secBusy, setSecBusy] = useState(false);
+  const dataReady = !!lastSync || (data.gigs || []).length > 0; // מספיק המידע השמור בטלפון כדי להתחיל
   const [inboxRows, setInboxRows] = useState([]), [inboxMin, setInboxMin] = useState(false), [calFocus, setCalFocus] = useState(null);
   const closeInbox = () => { setInboxOpen(false); setInboxMin(false); setInboxRows(rows => rows.filter(r => r.st === 'pending')); };
   /* רשימה יציבה: בקשה חדשה נוספת בסוף, בקשה שטופלה נשארת במקום עם סימון — שום דבר לא קופץ */
@@ -3709,12 +3728,12 @@ function App() {
   const secDecideRef = useRef(null); secDecideRef.current = secDecide;
   /* בפתיחה: אחרי שהנתונים נטענו. אחרי חזרה מאישור גוגל — ממשיך לבד */
   useEffect(() => {
-    if (!lastSync) return;
+    if (!dataReady) return;
     let resume = false; try { resume = localStorage.getItem('studio-sheet-resume') === '1'; localStorage.removeItem('studio-sheet-resume'); } catch (e) {}
     if (window.__sheetAuthErr) { const er = window.__sheetAuthErr; window.__sheetAuthErr = '';
       setSec(s => Object.assign({}, s, { status: 'error', at: Date.now(), error: er === 'access_denied' ? 'לא אושרה גישה לגיליון.' : 'גוגל לא אישר את החיבור לגיליון (' + er + ').' })); return; }
     secSync(resume);
-  }, [!!lastSync]);
+  }, [dataReady]);
   useEffect(() => {
     if (!lastSync || !window.SM_SHEET_ID) return;
     const vis = () => document.visibilityState === 'visible';
@@ -3876,12 +3895,12 @@ function App() {
   const [appLocked, setAppLocked] = useState(() => { try { return Date.now() - (Number(sessionStorage.getItem(LOCK_KEY)) || 0) > 10 * 60000; } catch (e) { return true; } });
   /* בכניסה לאפליקציה: אם יש התראות חשובות — המגירה נפתחת לבד פעם אחת */
   /* בפתיחה: מחכים שכל ההתראות מוכנות (כולל בדיקת המזכירה), ואז חלון אחד קופץ — פעם אחת */
-  const alertsReady = !!lastSync && (!window.SM_SHEET_ID || sec.at > 0 || sec.status === 'need');
+  const alertsReady = dataReady && (!window.SM_SHEET_ID || sec.at > 0 || sec.status === 'need' || sec.status === 'error');
   /* "פתיחה": עד שההתראות מוכנות מסך טעינה מכסה את היומן, ואם יש מה לאשר — המזכירה קופצת לפני שרואים את היומן */
-  const [boot, setBoot] = useState(true);
+  const [boot, setBoot] = useState(true), [bootEmpty, setBootEmpty] = useState(false);
   useEffect(() => { const h = setTimeout(() => setBoot(false), 9000); return () => clearTimeout(h); }, []);
   useEffect(() => { if (alertsAuto.current || !alertsReady || (lockOn && appLocked)) return; alertsAuto.current = true;
-    if (alertN) { setInboxOpen(true); setInboxMin(false); } else setBoot(false); }, [alertsReady, alertN, lockOn, appLocked]);
+    if (alertN) { setInboxOpen(true); setInboxMin(false); } else { setBootEmpty(true); setTimeout(() => setBoot(false), 1300); } }, [alertsReady, alertN, lockOn, appLocked]);
   useEffect(() => { if (!inboxOpen && alertsAuto.current) setBoot(false); }, [inboxOpen]);
   useEffect(() => { const f = () => { try {
       if (document.visibilityState === 'hidden') sessionStorage.setItem(LOCK_KEY, String(Date.now()));
@@ -4191,10 +4210,17 @@ function App() {
       ${lockOn && appLocked && html`<${AppLock} admin=${data.admin} pin=${(data.config || {}).pin} onOk=${() => appUnlocked(data.admin.hash)} onSetPin=${pin => setData(d => Object.assign({}, d, { config: Object.assign({}, d.config, { pin }) }))} />`}
       ${login && html`<${AdminLogin} adminData=${data.admin} mode=${login} onSuccess=${onLoggedIn} onSetPassword=${onSetPassword} onClose=${() => setLogin(null)} />`}
       ${payQ && !(lockOn && appLocked) && html`<${PayCheck} list=${payQ} onAnswer=${payAnswer} onClose=${() => setPayQ(null)} />`}
-      ${boot && !(lockOn && appLocked) && html`<div className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4" style=${{ background: 'var(--bg)' }} aria-live="polite">
-        ${!inboxOpen && html`<div className="pop flex flex-col items-center gap-3 text-center"><span className="text-5xl" aria-hidden="true">📋</span>
-          <p className="text-lg font-bold">בודק מה המזכירה ביקשה…</p><span className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--glass-line)] border-t-[#7c3aed]" aria-hidden="true"></span>
-          <button onClick=${() => setBoot(false)} className="mt-4 text-sm text-muted underline">דלג ליומן</button></div>`}
+      ${boot && !(lockOn && appLocked) && html`<div className=${'fixed inset-0 z-40 flex flex-col items-center justify-center px-8 ' + (bootEmpty ? 'boot-out' : '')} style=${{ background: 'radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--bg) 80%, #a855f7 20%), var(--bg))' }} aria-live="polite">
+        ${!inboxOpen && (bootEmpty ? html`<div className="flex flex-col items-center gap-3 text-center">
+            <span className="check-pop flex h-20 w-20 items-center justify-center rounded-full text-4xl font-bold text-white shadow-xl" style=${{ background: 'linear-gradient(135deg,#22c55e,#16a34a)' }}>✓</span>
+            <p className="text-xl font-bold">אין בקשות חדשות</p><p className="text-sm text-muted">הכול מסודר — נכנסים ליומן</p></div>`
+          : html`<div className="pop flex w-full max-w-xs flex-col items-center gap-4">
+            <div className="flex items-end gap-2 self-stretch">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl shadow-lg" style=${{ background: 'linear-gradient(135deg,#7c3aed,#ec4899)' }} aria-hidden="true">📋</span>
+              <div className="rounded-3xl rounded-br-md glass px-5 py-4 shadow-lg"><span className="tdots text-[#7c3aed]" aria-hidden="true"><span></span><span></span><span></span></span></div>
+            </div>
+            <p className="text-base font-semibold">המזכירה בודקת אם יש בקשות…</p>
+            <button onClick=${() => setBoot(false)} className="text-xs text-muted underline">דלג ליומן</button></div>`)}
       </div>`}
       ${inboxOpen && !inboxMin && html`<${SecretaryInbox} rows=${inboxRows} alerts=${alerts} data=${data} busy=${secBusy} badgeAsk=${badgeAsk} onDecide=${secDecide} onShow=${h => { setInboxMin(true); showOnCal(h); }} onClose=${closeInbox} />`}
       ${inboxOpen && inboxMin && html`<div className="fixed inset-x-0 z-40 flex justify-center px-4" style=${{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 6rem)' }}>

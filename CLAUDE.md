@@ -79,6 +79,9 @@ End commit messages with the attribution lines the session gives you.
 - Opening: the calendar shows at once; alerts pop by themselves only if there are any (first 8s, before a touch). No boot screen. Notes above about the boot layer / silent sheet renew describe the old route.
 - Tests: `python3 tools/studio/test_server.py`. Install/update: `tools/studio/cloudshell.sh` from Cloud Shell (owner details come from env vars, not from the code).
 - `tools/studio/public-address.sh` → Cloud Run service `studio-link` (in the project of the WhatsApp VM, project-4155f8ab-7f6f-4a8a-a43; studio-manager-7eb85 has no billing): a `*.run.app` address for Muse that forwards only `/studio/mcp` and `/ro/mcp`, everything else 404, no logs from the proxy. Muse refuses sslip.io addresses.
+- `tools/wasend/` → send-only WhatsApp gateway for Muse (Yoram), separate key and address (Caddy `/wasend/*`, Cloud Run service `send-link`). Two steps: `whatsapp_prepare` → Avishai approves → `whatsapp_send` (exact same recipient + text, once).
+  Text only, one private person, 24h duplicate block, rate limits, confirms the message is in the chat, logs without text/numbers/keys. The server cannot see his approval itself; that rule is on Muse.
+  `cloudshell.sh install|live|self|off` — self = only his own number, live = people he already has a private chat with. Tests: `python3 tools/wasend/test_send.py` (fake WhatsApp).
 - Do not build on Tom — he is going to be removed.
 
 ## Tom (`tom/`) — Avishai's personal assistant app (PWA)

@@ -78,7 +78,7 @@ End commit messages with the attribution lines the session gives you.
 - `/mcp` = tools for Muse (X-API-Key or Bearer): read gigs/dates/debts, add/update gigs. `avishai_told_me=true` → status `מאושר במיוז` = the app applies it by itself (backup first; id `mz-<request>` so no duplicates); everything else, and every deletion, is ממתין and waits for his tap.
 - Opening: the calendar shows at once; alerts pop by themselves only if there are any (first 8s, before a touch). No boot screen. Notes above about the boot layer / silent sheet renew describe the old route.
 - Tests: `python3 tools/studio/test_server.py`. Install/update: `tools/studio/cloudshell.sh` from Cloud Shell (owner details come from env vars, not from the code).
-- `tools/studio/public-address.sh` → Cloud Run service `studio-link` (project studio-manager-7eb85): a `*.run.app` address for Muse that forwards only `/studio/mcp` and `/ro/mcp`, everything else 404, no logs from the proxy. Muse refuses sslip.io addresses.
+- `tools/studio/public-address.sh` → Cloud Run service `studio-link` (in the project of the WhatsApp VM, project-4155f8ab-7f6f-4a8a-a43; studio-manager-7eb85 has no billing): a `*.run.app` address for Muse that forwards only `/studio/mcp` and `/ro/mcp`, everything else 404, no logs from the proxy. Muse refuses sslip.io addresses.
 - Do not build on Tom — he is going to be removed.
 
 ## Tom (`tom/`) — Avishai's personal assistant app (PWA)

@@ -2,7 +2,7 @@
 # Public HTTPS address (*.run.app) in front of the two MCP endpoints only. Run in Cloud Shell.
 # X-API-Key passes through untouched and is checked by the existing server. No keys here; the proxy writes no logs.
 set -e
-P=studio-manager-7eb85; UP=136-65-9-238.sslip.io; R=us-central1
+P=project-4155f8ab-7f6f-4a8a-a43; UP=136-65-9-238.sslip.io; R=us-central1
 CF=$(cat <<C
 {
 	admin off

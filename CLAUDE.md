@@ -75,7 +75,7 @@ End commit messages with the attribution lines the session gives you.
 - `window.STUDIO_SERVER` (firebase-config.js) → small Python server on the WhatsApp VM (`/studio/*` in Caddy). The app authenticates with its Firebase ID token.
   `/inbox` = cached "בקשות" rows (polled every 8s, answers in ms); `/sheet` and `/cal` = whitelisted Sheets/Calendar calls by a service account. No Google tokens in the owner's browser;
   friends still use the old GIS/bridge route. Empty `STUDIO_SERVER` = back to the old route.
-- `/mcp` = tools for Muse (X-API-Key or Bearer): read gigs/dates/debts and FILE requests with status ממתין only. Gigs change only by Avishai's tap.
+- `/mcp` = tools for Muse (X-API-Key or Bearer): read gigs/dates/debts, add/update gigs. `avishai_told_me=true` → status `מאושר במיוז` = the app applies it by itself (backup first; id `mz-<request>` so no duplicates); everything else, and every deletion, is ממתין and waits for his tap.
 - Opening: the calendar shows at once; alerts pop by themselves only if there are any (first 8s, before a touch). No boot screen. Notes above about the boot layer / silent sheet renew describe the old route.
 - Tests: `python3 tools/studio/test_server.py`. Install/update: `tools/studio/cloudshell.sh` from Cloud Shell (owner details come from env vars, not from the code).
 - Do not build on Tom — he is going to be removed.

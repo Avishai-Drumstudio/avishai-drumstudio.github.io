@@ -2162,14 +2162,14 @@ function rqParse(rows, data) {
     const [rid, act, gid, field, value, note, status] = c;
     if (!rid || rid === 'דוגמה' || (status && !/^(ממתין|מאושר)/.test(status))) return;
     if (!map.has(rid)) map.set(rid, { id: rid, act: '', gid: '', items: [], notes: [], rows: [] });
-    const q = map.get(rid); q.rows.push(i); if (/^מאושר/.test(status)) q.auto = true; if (act && !q.act) q.act = act; if (gid && !q.gid) q.gid = gid; if (note) q.notes.push(note);
+    const q = map.get(rid); q.rows.push(i); if (/^מאושר/.test(status)) q.auto = true; if (status === 'מאושר במיוז') q.direct = true; if (act && !q.act) q.act = act; if (gid && !q.gid) q.gid = gid; if (note) q.notes.push(note);
     if (field) q.items.push([field, value]);
     else if (/^\s*\{/.test(value)) { try { const o = JSON.parse(value); Object.keys(o).forEach(k => q.items.push([k, o[k]])); } catch (e) { q.bad = 'ערך בפורמט JSON לא תקין'; } } });
   const done = new Set(((data.config || {}).rqDone) || []);
   return Array.from(map.values()).map(q => {
     const kind = /מחיק|מחק|delete|remove/i.test(q.act) ? 'del' : /הוספ|חדש|add|new/i.test(q.act) ? 'add' : /עדכ|שינוי|שנה|update|edit/i.test(q.act) ? 'upd' : '';
     const ids = q.gid.split(/[,;\s]+/).filter(Boolean), gigs = ids.map(x => data.gigs.find(g => g.id === x));
-    const out = Object.assign({}, q, { kind, ids, gigs, note: q.notes.join(' · '), done: done.has(q.id) });
+    const out = Object.assign({}, q, { kind, ids, gigs, note: q.notes.join(' · '), done: done.has(q.id), direct: !!q.direct && kind !== 'del' });
     if (q.bad) out.err = q.bad;
     else if (!kind) out.err = 'פעולה לא מוכרת: "' + q.act + '" (הוספה / עדכון / מחיקה)';
     else if (kind !== 'add' && !ids.length) out.err = 'חסר id אירוע';
@@ -2190,6 +2190,7 @@ function rqApply(d0, q, dry) {
     g.dueDate = keys.includes('dueDate') ? g.dueDate : addDays(g.date, Number(CFG.dueDays) || 0);
     const cl = d0.clients.find(c => sameName(c.name, g.client)); // ברירות המחדל של הלקוח (מחיר בסיס, מע"מ) אם לא נכתבו
     if (cl) { if (!keys.includes('fee') && !g.subId) { const r = clientRate(cl, g.date); if (r) g.fee = r; } if (!keys.includes('vat') && cl.vat && cl.vat !== 'none') { g.vat = cl.vat; g.vatRate = CFG.vatRate; } }
+    if (q.direct) { g.id = 'mz-' + q.id; if (gigs.some(x => x.id === g.id)) return dry ? { changes, gig: null, title: null } : { data: d0, newId: g.id }; } // אותו id בכל מכשיר — בלי כפילויות
     g.title = autoTitle(Object.assign({}, g, { title: '' })); g.fromSecretary = q.id; newId = g.id;
     changes = q.items.map(([f, v]) => [RQ_LABEL[rqKey(f)] || f, '', String(v)]);
     gigs = gigs.concat([g]); clients = upsertClient(clients, g);
@@ -3685,9 +3686,9 @@ function App() {
     try {
       const d = dataRef.current, list = rqParse(await smReadRequests(), d);
       const stale = list.filter(q => q.done); if (stale.length) await smMark(stale.map(q => ({ rows: q.rows, status: 'בוצע', note: 'בוצע קודם' })));
-      const pend = list.filter(q => !q.done && !smGone.current.has(q.id));
+      const open = list.filter(q => !q.done && !smGone.current.has(q.id)), pend = open.filter(q => !q.direct);
       setSec(s => Object.assign({}, s, { status: 'ok', at: Date.now(), error: '', list: pend })); smShowNew(pend);
-      secAuto(pend);
+      secAuto(open);
     } catch (e) { setSec(s => Object.assign({}, s, { status: e && e.code === 'no_token' ? 'need' : 'error', at: Date.now(), error: smErrText(e) })); }
     finally { smLock.current = false; }
   };
@@ -3707,8 +3708,8 @@ function App() {
       let rows; try { rows = await smReadRequests(); } catch (e) { if (e && e.code === 'no_token') throw e; await smEnsureTabs(); rows = await smReadRequests(); }
       const d = dataRef.current, list = rqParse(rows, d);
       const stale = list.filter(q => q.done); // כבר בוצעו בעבר אבל הגיליון לא סומן (למשל נפל האינטרנט באמצע)
-      const pend = list.filter(q => !q.done && !smGone.current.has(q.id));
-      setSec({ status: 'ok', at: Date.now(), error: '', list: pend }); secAuto(pend);
+      const open = list.filter(q => !q.done && !smGone.current.has(q.id)), pend = open.filter(q => !q.direct);
+      setSec({ status: 'ok', at: Date.now(), error: '', list: pend }); secAuto(open);
       smQ.current = smQ.current.then(() => stale.length ? smMark(stale.map(q => ({ rows: q.rows, status: 'בוצע', note: 'בוצע קודם' }))) : null).then(() => secWriteData(dataRef.current)).catch(() => {});
       if (pend.length && manual) { pend.forEach(q => smSeen.current.add(q.id)); setInboxOpen(true); }
       else if (pend.length) smShowNew(pend);
@@ -3720,8 +3721,9 @@ function App() {
     } finally { smLock.current = false; }
   };
   window.__secSyncSilent = () => secSync(false);
-  /* בקשות שאבישי כבר אישר אצל תום (סטטוס "מאושר") — מתבצעות לבד, עם גיבוי לפני */
-  const secAuto = () => {}; // אבישי ביקש לאשר כל בקשה בעצמו — גם מה שאושר אצל תום מחכה ללחיצה שלו
+  /* מה שאבישי אמר למיוז לעשות (סטטוס "מאושר במיוז", רק השרת כותב אותו) מתבצע לבד, עם גיבוי לפני. מחיקות וכל שאר הבקשות מחכות ללחיצה שלו */
+  const lastSyncRef = useRef(null); lastSyncRef.current = lastSync;
+  const secAuto = qs => { const go = qs.filter(q => q.direct && q.kind !== 'del'); if (go.length && lastSyncRef.current && window.__srvOn()) setTimeout(() => secDecideRef.current(go, true, true), 0); };
   const smQ = useRef(Promise.resolve()), smGone = useRef(new Set()), smSnapAt = useRef(0);
   const secDecide = async (qs, approve, silent) => {
     if (secBusyRef.current) return; secBusyRef.current = true; setSecBusy(true);
@@ -3745,7 +3747,7 @@ function App() {
       smQ.current = smQ.current.then(() => smMark(results)).then(() => secWriteData(dataRef.current))
         .catch(e => setToast('⚠️ ' + (approve ? 'בוצע באפליקציה, אבל ' : '') + 'הגיליון לא עודכן: ' + smErrText(e)));
       const ok = results.filter(r => r.status === 'בוצע').length, bad = results.length - ok;
-      if (silent || qs.length > 1 || bad) setToast(silent ? '🤖 תום עדכן ' + ok + ' שינויים שאישרת' + (bad ? ' · ' + bad + ' נכשלו' : '') : approve ? '📋 בוצעו ' + ok + ' בקשות' + (bad ? ' · ' + bad + ' נכשלו' : '') : '📋 נדחו ' + results.length + ' בקשות');
+      if (silent || qs.length > 1 || bad) setToast(silent ? '🤖 מיוז עדכן ' + ok + (ok === 1 ? ' שינוי' : ' שינויים') + (bad ? ' · ' + bad + ' נכשלו' : '') : approve ? '📋 בוצעו ' + ok + ' בקשות' + (bad ? ' · ' + bad + ' נכשלו' : '') : '📋 נדחו ' + results.length + ' בקשות');
       if (approve && ok) { if (!silent && qs.length > 1) setTimeout(() => celebrate('gig'), 120); if (window.__gcalReady && window.__gcalReady()) setTimeout(() => runSyncRef.current && runSyncRef.current(), 700); } // ישר גם ליומן גוגל (רק אם מחובר — בלי לצאת מהמסך)
     } finally { secBusyRef.current = false; setSecBusy(false); }
   };

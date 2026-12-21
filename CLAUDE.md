@@ -28,7 +28,7 @@ so he asks for a change in chat and expects it live on the site (push to `main` 
     account proxies Calendar REST calls (secret + url stored in `config.gbridge`); when set, the app uses it instead of GIS
     tokens and never needs to reconnect. Calendar sync is manual only (no auto-sync — Avishai asked).
     Tools emulated: `list_calendars`, `create_event` (first links to an existing event same day within 60 min instead of
-    duplicating), `update_event`, `delete_event`.
+    duplicating) — never an event already linked to another gig, and a Studio-made event only if client/title match; `syncPlan` splits two gigs that share one event id, `update_event`, `delete_event`.
   - Login once per device: the last user is cached in localStorage and the app opens instantly, auth is verified in the background.
   - `sample` is not available here (the in-app AI "secretary" and quick-add are hidden).
 - Data model (see `normalize()` in the app): gigs split into half-year docs to keep each doc small; `config`

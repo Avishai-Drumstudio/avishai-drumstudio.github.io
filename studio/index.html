@@ -183,7 +183,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261221210200';
+window.STUDIO_VERSION = '20261221211021';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -511,7 +511,8 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;opa
       var q = '/calendars/' + calId(a) + '/events?singleEvents=true&maxResults=50&timeMin=' + encodeURIComponent(day + 'T00:00:00' + tz) + '&timeMax=' + encodeURIComponent(day + 'T23:59:59' + tz);
       return gfetch('GET', q).then(function (j) {
         var hit = (j.items || []).find(function (e) {
-          if (e.status === 'cancelled' || adopted[e.id] || /^(🎼|💰|☀️)/.test(e.summary || '')) return false;
+          if (e.status === 'cancelled' || adopted[e.id] || (a.usedIds || []).indexOf(e.id) >= 0 || /^(🎼|💰|☀️)/.test(e.summary || '')) return false; // אירוע שכבר שייך לעבודה אחרת — לא נוגעים
+          if (/נוצר מ-Studio Manager/.test(e.description || '')) { var who = String(a.who || '').trim(); if (e.summary !== a.summary && (!who || ((e.summary || '') + '\n' + (e.description || '')).indexOf(who) < 0)) return false; } // שתי עבודות באותה שעה הן שני אירועים
           if (e.start && e.start.dateTime) return Math.abs(Date.parse(e.start.dateTime) - st) <= 60 * 60000;
           return e.start && e.start.date === day;
         });
@@ -1238,11 +1239,14 @@ const prepEvent = (g, x, i) => {
 const syncPlan = (data, full) => {
   const gs = data.gsync || {}, map = gs.map || {}, cal = gs.calendarId || '';
   const from = full ? '0000-01-01' : addDays(todayISO(), -30), tasks = [];
+  /* תיקון: שתי עבודות שחוברו בטעות לאותו אירוע ביומן — הראשונה שומרת אותו (ומתעדכנת), לאחרות נוצר אירוע משלהן */
+  const byEvent = {}, shared = {}, lost = {};
+  data.gigs.forEach(g => { const c = map[g.id]; if (!c || !c.id) return; const k = (c.cal || '') + '|' + c.id; if (byEvent[k]) { shared[byEvent[k]] = 1; lost[g.id] = 1; } else byEvent[k] = g.id; });
   data.gigs.filter(g => g.date >= from).forEach(g => {
-    const ev = gEvent(g, data.subs), h = hashStr(JSON.stringify(ev)), cur = map[g.id];
-    if (!cur) tasks.push({ op: 'create', gid: g.id, ev, h });
-    else if ((cur.cal || '') !== cal) { tasks.push({ op: 'delete', gid: g.id, eid: cur.id, cal: cur.cal || '', keep: true }); tasks.push({ op: 'create', gid: g.id, ev, h }); }
-    else if (cur.h !== h) tasks.push({ op: 'update', gid: g.id, eid: cur.id, ev, h });
+    const ev = gEvent(g, data.subs), h = hashStr(JSON.stringify(ev)), cur = lost[g.id] ? null : map[g.id];
+    if (!cur) tasks.push({ op: 'create', gid: g.id, ev, h, who: g.client || g.venue || '' });
+    else if ((cur.cal || '') !== cal) { tasks.push({ op: 'delete', gid: g.id, eid: cur.id, cal: cur.cal || '', keep: true }); tasks.push({ op: 'create', gid: g.id, ev, h, who: g.client || g.venue || '' }); }
+    else if (cur.h !== h || shared[g.id]) tasks.push({ op: 'update', gid: g.id, eid: cur.id, ev, h });
   });
   /* ימי הכנת חומר נכנסים ליומן גוגל כאירועים נפרדים: "🎼 ללמוד חומר — אמן" */
   const prepIds = {};
@@ -3796,20 +3800,22 @@ function App() {
     const map = Object.assign({}, (dataRef.current.gsync || {}).map);
     const cal = (dataRef.current.gsync || {}).calendarId || '';
     const withCal = (c, o) => Object.assign(c ? { calendarId: c } : {}, o);
+    const used = () => Object.keys(map).map(k => map[k] && map[k].id).filter(Boolean);
     let done = 0, err = null;
     for (const t of tasks) {
       try {
         if (t.op === 'create') {
-          const r = await m.callTool(GCAL, 'create_event', withCal(cal, Object.assign({ notificationLevel: 'NONE' }, t.ev)));
+          const r = await m.callTool(GCAL, 'create_event', withCal(cal, Object.assign({ notificationLevel: 'NONE', who: t.who, usedIds: used() }, t.ev)));
           const id = r && r.payload && r.payload.id; if (id) map[t.gid] = { id, h: t.h, cal };
         } else if (t.op === 'update') {
           try { await m.callTool(GCAL, 'update_event', withCal(cal, Object.assign({ eventId: t.eid, notificationLevel: 'NONE' }, t.ev))); map[t.gid] = { id: t.eid, h: t.h, cal }; }
           catch (e) {
-            if (e && e.code === 'tool_error') { const r = await m.callTool(GCAL, 'create_event', withCal(cal, Object.assign({ notificationLevel: 'NONE' }, t.ev))); if (r && r.payload && r.payload.id) map[t.gid] = { id: r.payload.id, h: t.h, cal }; }
+            if (e && e.code === 'tool_error') { const r = await m.callTool(GCAL, 'create_event', withCal(cal, Object.assign({ notificationLevel: 'NONE', who: t.who, usedIds: used() }, t.ev))); if (r && r.payload && r.payload.id) map[t.gid] = { id: r.payload.id, h: t.h, cal }; }
             else throw e;
           }
         } else {
-          try { await m.callTool(GCAL, 'delete_event', withCal(t.cal, { eventId: t.eid, notificationLevel: 'NONE' })); }
+          const other = Object.keys(map).some(k => k !== t.gid && map[k] && map[k].id === t.eid); // האירוע שייך גם לעבודה אחרת — רק מנתקים, לא מוחקים
+          if (!other) try { await m.callTool(GCAL, 'delete_event', withCal(t.cal, { eventId: t.eid, notificationLevel: 'NONE' })); }
           catch (e) { if (!(e && e.code === 'tool_error')) throw e; }
           if (!t.keep) delete map[t.gid]; else delete map[t.gid];
         }

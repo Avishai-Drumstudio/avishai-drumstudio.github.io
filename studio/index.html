@@ -183,7 +183,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261220095836';
+window.STUDIO_VERSION = '20261221213000';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -207,7 +207,7 @@ window.STUDIO_VERSION = '20261220095836';
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script defer src="firebase-config.js?v=6"></script>
+<script defer src="firebase-config.js?v=7"></script>
 <style>
 #gate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;
   background:radial-gradient(60% 45% at 75% 15%,rgba(245,158,60,.22),transparent 70%),radial-gradient(55% 40% at 15% 85%,rgba(46,211,195,.10),transparent 70%),#0d0b09;color:#fff;font-family:Rubik,system-ui,sans-serif;text-align:center}
@@ -306,7 +306,21 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;opa
   var gcalBusy = null;
   function rememberedCal() { try { return localStorage.getItem('studio-gcal-email') || ''; } catch (e) { return ''; } }
   function bridge() { var b = window.__gcalBridge; return b && b.url && b.secret ? b : null; }
-  window.__gcalAccount = function () { var b = bridge(); if (b) return b.email || 'מחובר'; return tokOk() ? (gTok.email || 'מחובר') : ''; };
+  /* השרת של Studio Manager (tools/studio/server.py): חיבור קבוע ומהיר ליומן ולגיליון המזכירה — רק לבעלים. בלי טוקנים של גוגל בדפדפן */
+  function lastEmail() { try { return (JSON.parse(localStorage.getItem('studio-last-user') || '{}').email || '').toLowerCase(); } catch (e) { return ''; } }
+  window.__srvOn = function () { return !!window.STUDIO_SERVER && (window.STUDIO_OWNERS || []).indexOf(window.__studioEmail || lastEmail()) >= 0; };
+  var fbUser = null;
+  function idUser() { if (fbUser) return Promise.resolve(fbUser); return new Promise(function (ok, no) { var h = setTimeout(function () { no({ code: 'offline', message: 'auth' }); }, 12000), off = firebase.auth().onAuthStateChanged(function (u) { if (!u) return; clearTimeout(h); fbUser = u; setTimeout(function () { off && off(); }, 0); ok(u); }); }); }
+  window.__srv = function (path, body, retried) {
+    return idUser().then(function (u) { return u.getIdToken(!!retried); }).then(function (t) {
+      var c = window.AbortController ? new AbortController() : null, h = c && setTimeout(function () { c.abort(); }, body ? 40000 : 12000);
+      return fetch(window.STUDIO_SERVER + path, { method: body ? 'POST' : 'GET', headers: Object.assign({ Authorization: 'Bearer ' + t }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined, signal: c ? c.signal : undefined })
+        .then(function (r) { if (r.status === 401 && !retried) return window.__srv(path, body, true); return r.json().then(function (j) { if (!r.ok) throw { code: r.status === 401 ? 'server_auth' : 'err', message: (j && j.error) || String(r.status) }; return j; }); })
+        .then(function (j) { window.__srvFails = 0; return j; })
+        .catch(function (e) { window.__srvFails = (window.__srvFails || 0) + 1; throw e && e.code && typeof e.code === 'string' ? e : { code: 'offline', message: 'server unreachable' }; }).finally(function () { clearTimeout(h); });
+    });
+  };
+  window.__gcalAccount = function () { if (window.__srvOn()) return 'מחובר'; var b = bridge(); if (b) return b.email || 'מחובר'; return tokOk() ? (gTok.email || 'מחובר') : ''; };
   // "גשר" קבוע ליומן: Google Apps Script שרץ בחשבון היומן — לא פג אף פעם, בלי חלונות התחברות
   function bridgeFetch(b, method, path, body) {
     return fetch(b.url, { method: 'POST', body: JSON.stringify({ secret: b.secret, method: method, path: path, body: body || null }) })
@@ -324,9 +338,9 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;opa
   // היומן "נשאר מחובר": הטוקן של גוגל חי שעה, אז מחדשים אותו לבד (בלי לשאול) בלחיצה על סנכרון.
   // חייב לרוץ ישר מתוך לחיצה (אחרת הדפדפן חוסם את החלון של גוגל). מתנתק רק בהחלפת משתמש.
   var renewing = null;
-  window.__gcalReady = function () { return !!(bridge() || tokOk()); };
+  window.__gcalReady = function () { return !!(window.__srvOn() || bridge() || tokOk()); };
   window.__gcalEnsure = function () {
-    if (bridge() || tokOk()) return Promise.resolve(true);
+    if (window.__srvOn() || bridge() || tokOk()) return Promise.resolve(true);
     if (window.GCAL_REDIRECT) { try { localStorage.setItem('studio-gcal-resume', '1'); } catch (e) {} return gcalRedirect(!!rememberedCal()); }
     if (renewing) return renewing;
     var g = window.__gcalConnect(); if (!g) { calPrompt(true); return Promise.resolve(false); }
@@ -427,12 +441,13 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;opa
   try { shTok = JSON.parse(localStorage.getItem(SHTOK_KEY) || 'null'); } catch (e) {}
   /* קריאה מוקדמת של "בקשות" כבר בטעינת הדף — במקביל לטעינת הנתונים */
   document.addEventListener('DOMContentLoaded', function () {
+    if (window.__srvOn()) { window.__smPre = window.__srv('/inbox'); window.__smPre.catch(function () {}); return; }
     var t = window.__sheetToken && window.__sheetToken(); if (!t || !window.SM_SHEET_ID) return;
     window.__smPre = fetch('https://sheets.googleapis.com/v4/spreadsheets/' + window.SM_SHEET_ID + '/values/' + encodeURIComponent('בקשות!A2:I3000'), { headers: { Authorization: 'Bearer ' + t } })
       .then(function (r) { if (!r.ok) throw r.status; return r.json(); });
     window.__smPre.catch(function () {});
   });
-  window.__sheetToken = function () { return shTok && shTok.t && shTok.exp > Date.now() ? shTok.t : null; };
+  window.__sheetToken = function () { if (window.__srvOn()) return 'server'; return shTok && shTok.t && shTok.exp > Date.now() ? shTok.t : null; };
   window.__sheetDrop = function () { shTok = null; try { localStorage.removeItem(SHTOK_KEY); } catch (e) {} };
   /* silent=true: חידוש שקט בפתיחת האפליקציה (prompt=none) — בלי מסכים, ואם צריך אישור חוזרים בלי לנסות שוב לחצי שעה */
   window.__sheetSilentOk = function () { try { return Date.now() - (Number(localStorage.getItem('studio-sheet-silent')) || 0) > 30 * 60000; } catch (e) { return false; } };
@@ -465,6 +480,11 @@ body::after{content:"";position:fixed;inset:0;z-index:45;pointer-events:none;opa
   })();
   function toastMsg(m) { var t = document.createElement('div'); t.textContent = m; t.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:50%;transform:translateX(-50%);z-index:9999;padding:10px 18px;border-radius:999px;background:#222;color:#fff;font:600 14px Rubik,system-ui,sans-serif;direction:rtl'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3500); }
   function gfetch(method, path, body) {
+    if (window.__srvOn()) return window.__srv('/cal', { m: method, p: path, b: body || null }).then(function (j) {
+      if (j.status === 404 || j.status === 410) throw { code: 'tool_error', message: 'not found' };
+      if (!(j.status >= 200 && j.status < 300)) throw { code: 'unavailable', message: JSON.stringify(j).slice(0, 200) };
+      return j.data || {};
+    }, function (e) { throw { code: 'unavailable', message: e && e.message }; });
     var b = bridge(); if (b) return bridgeFetch(b, method, path, body);
     if (!tokOk()) { if (!rememberedCal()) calPrompt(true); return Promise.reject({ code: 'needs_reauth', message: 'no token' }); }
     return fetch('https://www.googleapis.com/calendar/v3' + path, { method: method, headers: Object.assign({ Authorization: 'Bearer ' + gTok.t }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
@@ -2054,6 +2074,8 @@ function smRows(gigs, subs) {
 async function smCall(method, path, body) {
   const t = window.__sheetToken && window.__sheetToken(), id = window.SM_SHEET_ID;
   if (!id) throw { code: 'no_sheet' }; if (!t) throw { code: 'no_token' };
+  if (window.__srvOn()) { const j = await window.__srv('/sheet', { m: method, p: path, b: body || null }); if (j.status >= 200 && j.status < 300) return j.data || {};
+    throw { code: j.status === 403 ? 'forbidden' : j.status === 404 ? 'not_found' : 'err', message: 'google ' + j.status }; }
   let r; try { r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + id + path, { method, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); }
   catch (e) { throw { code: 'offline' }; }
   if (!r.ok) { const x = await r.text();
@@ -2061,7 +2083,7 @@ async function smCall(method, path, body) {
     throw { code: /SERVICE_DISABLED|has not been used|is disabled/i.test(x) ? 'disabled' : r.status === 403 ? 'forbidden' : r.status === 404 ? 'not_found' : 'err', message: x.slice(0, 300) }; }
   return r.status === 204 ? {} : r.json();
 }
-const SM_ERR = { no_sheet: 'לא הוגדר גיליון.', no_token: 'צריך לאשר לאפליקציה גישה לגיליון — לחץ "סנכרון מזכירה".', offline: 'אין אינטרנט כרגע — נסה שוב.',
+const SM_ERR = { no_sheet: 'לא הוגדר גיליון.', no_token: 'צריך לאשר לאפליקציה גישה לגיליון — לחץ "סנכרון מזכירה".', offline: 'אין חיבור כרגע — אנסה שוב לבד.', server_auth: 'צריך להתחבר מחדש לאפליקציה (החלפת חשבון ← כניסה).',
   disabled: 'Google Sheets API כבוי בפרויקט של גוגל — צריך להפעיל אותו פעם אחת.', forbidden: 'לחשבון שאישרת אין גישה לגיליון — צריך לאשר עם yasharulpan@gmail.com.',
   not_found: 'הגיליון לא נמצא (אולי נמחק או הועבר).', err: 'גוגל החזיר שגיאה.' };
 const smErrText = e => (SM_ERR[e && e.code] || 'הסנכרון נכשל.') + (e && e.code === 'err' && e.message ? ' (' + String(e.message).replace(/\s+/g, ' ').slice(0, 90) + ')' : '');
@@ -2077,12 +2099,14 @@ async function smEnsureTabs() {
   if (!(a1.values && a1.values[0] && a1.values[0][0])) await smCall('PUT', '/values/' + encodeURIComponent(SM_TAB.rq + '!A1') + '?valueInputOption=RAW', { values: [RQ_HEAD, RQ_HELP] });
 }
 async function smWriteData(rows) {
+  if (window.__srvOn()) return smCall('PUT', '/values/' + encodeURIComponent(SM_TAB.data + '!A1') + '?valueInputOption=RAW', { values: rows, replaceAll: true });
   await smCall('POST', '/values/' + encodeURIComponent(SM_TAB.data + '!A:Z') + ':clear', {});
   await smCall('PUT', '/values/' + encodeURIComponent(SM_TAB.data + '!A1') + '?valueInputOption=RAW', { values: rows });
 }
 async function smReadRequests() {
   const pre = window.__smPre; window.__smPre = null;
   if (pre) { try { const j = await pre; return j.values || []; } catch (e) {} }
+  if (window.__srvOn()) return (await window.__srv('/inbox')).values || [];
   const j = await smCall('GET', '/values/' + encodeURIComponent(SM_TAB.rq + '!A2:I3000')); return j.values || []; }
 /* כותב סטטוס לכל שורה של הבקשה: G=סטטוס, H=תאריך, I=תשובה. בהוספה — גם את ה-id החדש בעמודה C */
 async function smMark(list) {
@@ -3841,7 +3865,7 @@ function App() {
   const alerts = useMemo(() => {
     const out = [], t0 = todayISO(), skip = new Set(); sec.list.forEach(q => (q.ids || []).forEach(x => skip.add(x)));
     if (smN) out.push({ key: 'rq', icon: '📋', count: smN, text: 'המזכירה מבקשת ' + (smN === 1 ? 'בקשה אחת' : smN + ' בקשות'), sub: 'לחץ לאישור או דחייה', go: null });
-    if (window.SM_SHEET_ID && (sec.status === 'need' || sec.status === 'error')) out.push({ key: 'sh', icon: '🔌', count: 1, text: sec.status === 'error' ? 'החיבור למזכירה נכשל' : 'החיבור למזכירה פג', sub: sec.status === 'error' ? sec.error : 'לחץ לחיבור מחדש', go: () => { closeInbox(); secSync(true); } });
+    if (window.SM_SHEET_ID && (sec.status === 'need' || sec.status === 'error') && !(window.__srvOn() && (window.__srvFails || 0) < 4)) out.push({ key: 'sh', icon: '🔌', count: 1, text: sec.status === 'error' ? 'החיבור למזכירה נכשל' : 'החיבור למזכירה פג', sub: sec.status === 'error' ? sec.error : 'לחץ לחיבור מחדש', go: () => { closeInbox(); secSync(true); } });
     if (unlocked) payCheckList(gigs, data.config, skip).forEach(g => out.push({ key: 'pay' + g.id, icon: '💰', count: 1, text: 'שולם? ' + shortDate(g.date) + ' ' + gigLine(g), sub: money(amt(g)),
       actions: [{ label: '💵 מזומן', main: 1, on: () => payAnswer(g, 'מזומן') }, { label: '🏦 העברה', main: 1, on: () => payAnswer(g, 'העברה בנקאית') }, { label: '❌ עוד לא', on: () => payAnswer(g, '') }] }));
     gigs.filter(g => needsSub(g) && g.date <= addDays(t0, 30)).sort((a, b) => a.date.localeCompare(b.date)).forEach(g => out.push({ key: 'ns' + g.id, icon: '🚨', count: 1, text: 'צריך מחליף: ' + gigLine(g), sub: fmtDay(g.date), go: () => { closeInbox(); setOpenId(g.id); } }));
@@ -3897,11 +3921,13 @@ function App() {
   /* בפתיחה: מחכים שכל ההתראות מוכנות (כולל בדיקת המזכירה), ואז חלון אחד קופץ — פעם אחת */
   const alertsReady = dataReady && (!window.SM_SHEET_ID || sec.at > 0 || sec.status === 'need' || sec.status === 'error');
   /* "פתיחה": עד שההתראות מוכנות מסך טעינה מכסה את היומן, ואם יש מה לאשר — המזכירה קופצת לפני שרואים את היומן */
-  const [boot, setBoot] = useState(true), [bootEmpty, setBootEmpty] = useState(false);
-  useEffect(() => { const h = setTimeout(() => setBoot(false), 9000); return () => clearTimeout(h); }, []);
+  /* היומן מוצג מיד. ההתראות מגיעות ברקע (בערך שנייה) — אם יש, החלון עולה לבד פעם אחת; אם אין, לא קורה כלום.
+     אם הבדיקה התעכבה או שכבר התחלת לעבוד — לא קופצים באמצע, רק המספר על 🔔 */
+  const openedAt = useRef(Date.now()), touched = useRef(false);
+  useEffect(() => { const f = () => { touched.current = true; }; document.addEventListener('pointerdown', f, true); document.addEventListener('keydown', f, true); return () => { document.removeEventListener('pointerdown', f, true); document.removeEventListener('keydown', f, true); }; }, []);
+  useEffect(() => { if (lockOn && appLocked) { openedAt.current = 0; touched.current = false; } else if (!openedAt.current) { openedAt.current = Date.now(); touched.current = false; } }, [lockOn, appLocked]);
   useEffect(() => { if (alertsAuto.current || !alertsReady || (lockOn && appLocked)) return; alertsAuto.current = true;
-    if (alertN) { setInboxOpen(true); setInboxMin(false); } else { setBootEmpty(true); setTimeout(() => setBoot(false), 1300); } }, [alertsReady, alertN, lockOn, appLocked]);
-  useEffect(() => { if (!inboxOpen && alertsAuto.current) setBoot(false); }, [inboxOpen]);
+    if (alertN && !touched.current && Date.now() - (openedAt.current || Date.now()) < 8000) { setInboxOpen(true); setInboxMin(false); } }, [alertsReady, alertN, lockOn, appLocked]);
   useEffect(() => { const f = () => { try {
       if (document.visibilityState === 'hidden') sessionStorage.setItem(LOCK_KEY, String(Date.now()));
       else if (Date.now() - (Number(sessionStorage.getItem(LOCK_KEY)) || 0) > 10 * 60000) setAppLocked(true);
@@ -4210,18 +4236,6 @@ function App() {
       ${lockOn && appLocked && html`<${AppLock} admin=${data.admin} pin=${(data.config || {}).pin} onOk=${() => appUnlocked(data.admin.hash)} onSetPin=${pin => setData(d => Object.assign({}, d, { config: Object.assign({}, d.config, { pin }) }))} />`}
       ${login && html`<${AdminLogin} adminData=${data.admin} mode=${login} onSuccess=${onLoggedIn} onSetPassword=${onSetPassword} onClose=${() => setLogin(null)} />`}
       ${payQ && !(lockOn && appLocked) && html`<${PayCheck} list=${payQ} onAnswer=${payAnswer} onClose=${() => setPayQ(null)} />`}
-      ${boot && !(lockOn && appLocked) && html`<div className=${'fixed inset-0 z-40 flex flex-col items-center justify-center px-8 ' + (bootEmpty ? 'boot-out' : '')} style=${{ background: 'radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--bg) 80%, #a855f7 20%), var(--bg))' }} aria-live="polite">
-        ${!inboxOpen && (bootEmpty ? html`<div className="flex flex-col items-center gap-3 text-center">
-            <span className="check-pop flex h-20 w-20 items-center justify-center rounded-full text-4xl font-bold text-white shadow-xl" style=${{ background: 'linear-gradient(135deg,#22c55e,#16a34a)' }}>✓</span>
-            <p className="text-xl font-bold">אין בקשות חדשות</p><p className="text-sm text-muted">הכול מסודר — נכנסים ליומן</p></div>`
-          : html`<div className="pop flex w-full max-w-xs flex-col items-center gap-4">
-            <div className="flex items-end gap-2 self-stretch">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xl shadow-lg" style=${{ background: 'linear-gradient(135deg,#7c3aed,#ec4899)' }} aria-hidden="true">📋</span>
-              <div className="rounded-3xl rounded-br-md glass px-5 py-4 shadow-lg"><span className="tdots text-[#7c3aed]" aria-hidden="true"><span></span><span></span><span></span></span></div>
-            </div>
-            <p className="text-base font-semibold">המזכירה בודקת אם יש בקשות…</p>
-            <button onClick=${() => setBoot(false)} className="text-xs text-muted underline">דלג ליומן</button></div>`)}
-      </div>`}
       ${inboxOpen && !inboxMin && html`<${SecretaryInbox} rows=${inboxRows} alerts=${alerts} data=${data} busy=${secBusy} badgeAsk=${badgeAsk} onDecide=${secDecide} onShow=${h => { setInboxMin(true); showOnCal(h); }} onClose=${closeInbox} />`}
       ${inboxOpen && inboxMin && html`<div className="fixed inset-x-0 z-40 flex justify-center px-4" style=${{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 6rem)' }}>
         <button onClick=${() => setInboxMin(false)} className="pop relative flex items-center gap-2 whitespace-nowrap rounded-full grad px-5 py-3 text-sm font-bold shadow-2xl">📋 ${sec.list.length ? sec.list.length + ' בקשות ממתינות' : 'הכול טופל ✓'} · חזרה ⌃

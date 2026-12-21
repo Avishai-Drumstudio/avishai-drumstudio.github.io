@@ -71,6 +71,15 @@ End commit messages with the attribution lines the session gives you.
 - Payment check links `#pay=<gigId>&m=cash|transfer|no` still work (confirm → mark paid), but nothing creates them now.
   Calendar adoption in `create_event` skips events starting with 🎼 / 💰 / ☀️.
 
+## Studio server (`tools/studio/`) — permanent Google link (owners only)
+- `window.STUDIO_SERVER` (firebase-config.js) → small Python server on the WhatsApp VM (`/studio/*` in Caddy). The app authenticates with its Firebase ID token.
+  `/inbox` = cached "בקשות" rows (polled every 8s, answers in ms); `/sheet` and `/cal` = whitelisted Sheets/Calendar calls by a service account. No Google tokens in the owner's browser;
+  friends still use the old GIS/bridge route. Empty `STUDIO_SERVER` = back to the old route.
+- `/mcp` = tools for Muse (X-API-Key or Bearer): read gigs/dates/debts and FILE requests with status ממתין only. Gigs change only by Avishai's tap.
+- Opening: the calendar shows at once; alerts pop by themselves only if there are any (first 8s, before a touch). No boot screen. Notes above about the boot layer / silent sheet renew describe the old route.
+- Tests: `python3 tools/studio/test_server.py`. Install/update: `tools/studio/cloudshell.sh` from Cloud Shell (owner details come from env vars, not from the code).
+- Do not build on Tom — he is going to be removed.
+
 ## Tom (`tom/`) — Avishai's personal assistant app (PWA)
 - URL: https://avishai-drumstudio.github.io/tom/?k=<appKey> (Tom sends the link; the key is saved in localStorage).
 - Front end only: `tom/index.html` (office tiles + WhatsApp-style chat), `tom/sw.js` (shell cache + web push),

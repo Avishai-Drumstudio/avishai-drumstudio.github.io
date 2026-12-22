@@ -11,7 +11,7 @@ def go(method, body=None, extra=None):
     return c, ct, round(time.time() - t, 2), d[:160]
 print("init   ", go("POST", {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "probe", "version": "1"}}}))
 print("notif  ", go("POST", {"jsonrpc": "2.0", "method": "notifications/initialized"}))
-c = go("POST", {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}); print("list   ", c[:3], [t["name"] for t in json.loads(c[3] + "" if False else go("POST", {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})[3] or "{}").get("result", {}).get("tools", [])] if c[0] == 200 else c)
+print("list   ", go("POST", {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})[:3])
 print("GET    ", go("GET"))
 print("DELETE ", go("DELETE"))
 print("noAuth ", go("POST", {"jsonrpc": "2.0", "id": 1, "method": "initialize"}, {"X-API-Key": ""}))

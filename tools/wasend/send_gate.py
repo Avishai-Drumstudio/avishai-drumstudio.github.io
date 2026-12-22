@@ -50,7 +50,8 @@ def items(r):
 
 LOCK = threading.Lock()
 try: ST = json.load(open(STATE))
-except FileNotFoundError: ST = {"sent": {}}
+except (FileNotFoundError, ValueError): ST = {"sent": {}}
+if not isinstance(ST.get("sent"), dict): ST = {"sent": {}}   # older format (v1)
 
 
 def save():

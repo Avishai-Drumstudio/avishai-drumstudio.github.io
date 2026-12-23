@@ -183,7 +183,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261221211021';
+window.STUDIO_VERSION = '20261223072736';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -821,7 +821,8 @@ const eventDone = g => {
   const n = new Date(), hm = pad(n.getHours()) + ':' + pad(n.getMinutes());
   return hm >= (en || '23:59');
 };
-const isOwed = g => Number(g.fee) > 0 && !g.paidDate && eventDone(g);
+/* אירוע עם מחליף: הכסף לא מגיע לאבישי, אז לא נחשב חוב ולא שואלים עליו */
+const isOwed = g => Number(g.fee) > 0 && !g.paidDate && !g.subId && eventDone(g);
 const payStatus = g => {
   if (!Number(g.fee)) return 'ללא תשלום';
   if (g.paidDate) return 'שולם';
@@ -2226,7 +2227,7 @@ function rqSummary(q, data) {
 const HM_NOW = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 function payCheckList(gigs, cfg, skipIds) {
   const t = todayISO(), from = addDays(t, -2), asked = (cfg && cfg.payAsk) || {}, now = HM_NOW();
-  return gigs.filter(g => Number(g.fee) > 0 && !g.paidDate && g.date >= from && g.date <= t && !asked[g.id] && !skipIds.has(g.id)
+  return gigs.filter(g => Number(g.fee) > 0 && !g.paidDate && !g.subId && g.date >= from && g.date <= t && !asked[g.id] && !skipIds.has(g.id)
     && (g.date < t || now >= (g.end && g.end > (g.start || '') ? g.end : '22:00')))
     .sort((a, b) => a.date.localeCompare(b.date) || (a.start || '').localeCompare(b.start || ''));
 }

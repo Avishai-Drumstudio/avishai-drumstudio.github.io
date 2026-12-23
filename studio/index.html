@@ -183,7 +183,7 @@ a[href^="https://wa.me"]:hover { background: #18914a !important; }
 <div id="root"></div>
 <script>
 /* עדכון אוטומטי: האתר נשמר בטלפון עד 10 דק׳. בודקים אם יש גרסה חדשה וטוענים אותה מיד */
-window.STUDIO_VERSION = '20261223072736';
+window.STUDIO_VERSION = '20261223205507';
 (function () {
   function check() {
     fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
@@ -2171,9 +2171,13 @@ function rqParse(rows, data) {
     if (field) q.items.push([field, value]);
     else if (/^\s*\{/.test(value)) { try { const o = JSON.parse(value); Object.keys(o).forEach(k => q.items.push([k, o[k]])); } catch (e) { q.bad = 'ערך בפורמט JSON לא תקין'; } } });
   const done = new Set(((data.config || {}).rqDone) || []);
+  /* עבודה שמיוז הוסיף ועוד לא נקלטה: עדכון אליה (id mz-…) נבדק מול הנתונים כאילו ההוספה כבר בוצעה */
+  let sim = data;
+  map.forEach(q => { if (q.direct && !done.has(q.id) && /הוספ|חדש|add|new/i.test(q.act) && !data.gigs.some(g => g.id === 'mz-' + q.id)) { try { sim = rqApply(sim, Object.assign({}, q, { kind: 'add', direct: true }), false).data; } catch (e) {} } });
   return Array.from(map.values()).map(q => {
     const kind = /מחיק|מחק|delete|remove/i.test(q.act) ? 'del' : /הוספ|חדש|add|new/i.test(q.act) ? 'add' : /עדכ|שינוי|שנה|update|edit/i.test(q.act) ? 'upd' : '';
-    const ids = q.gid.split(/[,;\s]+/).filter(Boolean), gigs = ids.map(x => data.gigs.find(g => g.id === x));
+    const ids = q.gid.split(/[,;\s]+/).filter(Boolean), gigs = ids.map(x => data.gigs.find(g => g.id === x) || (/^mz-/.test(x) ? sim.gigs.find(g => g.id === x) : undefined));
+    const base = ids.some(x => /^mz-/.test(x) && !data.gigs.some(g => g.id === x)) ? sim : data;
     const out = Object.assign({}, q, { kind, ids, gigs, note: q.notes.join(' · '), done: done.has(q.id), direct: !!q.direct && kind !== 'del' });
     if (q.bad) out.err = q.bad;
     else if (!kind) out.err = 'פעולה לא מוכרת: "' + q.act + '" (הוספה / עדכון / מחיקה)';
@@ -2181,7 +2185,7 @@ function rqParse(rows, data) {
     else if (kind !== 'add' && gigs.some(g => !g)) out.err = 'לא נמצא אירוע עם id ' + ids.find((x, j) => !gigs[j]);
     else if (kind !== 'del' && !q.items.length) out.err = 'אין שדות לשנות';
     else { const unk = q.items.find(([f]) => !rqKey(f)); if (unk) out.err = 'שדה לא מוכר: "' + unk[0] + '"'; }
-    if (!out.err) { try { out.preview = rqApply(data, out, true); } catch (e) { out.err = String(e); } }
+    if (!out.err) { try { out.preview = rqApply(kind === 'add' ? data : base, out, true); } catch (e) { out.err = String(e); } }
     return out;
   });
 }
@@ -3728,6 +3732,10 @@ function App() {
   window.__secSyncSilent = () => secSync(false);
   /* מה שאבישי אמר למיוז לעשות (סטטוס "מאושר במיוז", רק השרת כותב אותו) מתבצע לבד, עם גיבוי לפני. מחיקות וכל שאר הבקשות מחכות ללחיצה שלו */
   const lastSyncRef = useRef(null); lastSyncRef.current = lastSync;
+  /* פרטי החשבון לשרת (נשמרים שם רק בזיכרון, לא בלוגים) — כדי שמיוז יוכל להכין הודעת פרטי העברה, ולשלוח רק אחרי אישור */
+  const bankCfg = data && data.config ? JSON.stringify([data.config.bank || {}, data.config.bankText || '']) : '';
+  useEffect(() => { if (!bankCfg || !window.__srvOn() || window.__bankSent === bankCfg) return; const [b, t] = JSON.parse(bankCfg); if (!(b.account || b.bit)) return;
+    window.__srv('/bank', { bank: b, text: t }).then(() => { window.__bankSent = bankCfg; }).catch(() => {}); }, [bankCfg]);
   const secAuto = qs => { const go = qs.filter(q => q.direct && q.kind !== 'del'); if (go.length && lastSyncRef.current && window.__srvOn()) setTimeout(() => secDecideRef.current(go, true, true), 0); };
   const smQ = useRef(Promise.resolve()), smGone = useRef(new Set()), smSnapAt = useRef(0);
   const secDecide = async (qs, approve, silent) => {

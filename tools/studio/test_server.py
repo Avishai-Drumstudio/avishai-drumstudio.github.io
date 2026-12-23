@@ -72,6 +72,13 @@ e, r = tool("studio_request", action="עדכון", gig_id="g2", changes={"מחי
 e, r = tool("studio_request", action="הוספה", changes={"סוג": "חתונה", "תאריך": "2027-02-02"}, avishai_told_me=True); ok("new gig blocks the date at once", tool("studio_check_dates", dates=["2027-02-02"])[1]["dates"][0]["playing"])
 e, r = tool("studio_request", action="מחיקה", gig_id="g2", avishai_told_me=True); ok("deleting still waits for his tap", RQ[-1][6] == "ממתין"); ok("refused: told_me as text", tool("studio_request", action="מחיקה", gig_id="g2", avishai_told_me="true")[0])
 for n_, a in (("unknown gig", dict(action="עדכון", gig_id="zz", changes={"מחיר": "1"})), ("unknown field", dict(action="עדכון", gig_id="g2", changes={"סטטוס": "מאושר"})), ("bad date", dict(action="הוספה", changes={"סוג": "חתונה", "תאריך": "5.1.27"})), ("extra arg", dict(action="מחיקה", gig_id="g2", status="מאושר"))): ok("refused: " + n_, tool("studio_request", **a)[0])
+e, r = tool("studio_request", action="הוספה", changes={"סוג": "חתונה", "תאריך": "2027-03-03", "מחיר": 1000}, avishai_told_me=True); gid = r["gig_id"]
+e2, r2 = tool("studio_request", action="עדכון", gig_id=gid, changes={"מחיר": 1400}, avishai_told_me=True); ok("new gig can be updated at once", not e and not e2 and gid.startswith("mz-") and [g["מחיר"] for g in tool("studio_gigs", **{"from": "2027-03-03", "to": "2027-03-03"})[1]["gigs"]] == ["1400"])
+ok("bank: not set yet", tool("studio_bank_message", gig_ids=["g1"])[0])
+ok("bank: muse cannot set it", call("/bank", {"bank": {"account": "1"}}, tok=KEY)[0] == 401)
+ok("bank: app sets it", call("/bank", {"bank": {"owner": "אבישי", "bank": "פועלים 12", "branch": "600", "account": "123456", "bit": ""}, "text": ""})[0] == 200)
+e, r = tool("studio_bank_message", gig_ids=["g1"], name="דני"); ok("bank message", not e and "123456" in r["message"] and "דני" in r["message"] and r["total"] == 1534 and "ביט" not in r["message"])
+ok("bank: only owed gigs", tool("studio_bank_message", gig_ids=["g3"])[0])
 for _ in range(25): call("/inbox", tok="junk")
 ok("brute force blocked", call("/inbox", tok="junk")[0] == 429)
 print("ALL PASS" if not bad else f"{bad} FAILED"); sys.exit(bool(bad))

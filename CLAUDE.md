@@ -80,8 +80,8 @@ End commit messages with the attribution lines the session gives you.
 - Tests: `python3 tools/studio/test_server.py`. Install/update: `tools/studio/cloudshell.sh` from Cloud Shell (owner details come from env vars, not from the code).
 - `tools/studio/public-address.sh` → Cloud Run service `studio-link` (in the project of the WhatsApp VM, project-4155f8ab-7f6f-4a8a-a43; studio-manager-7eb85 has no billing): a `*.run.app` address for Muse that forwards only `/studio/mcp`, `/ro/mcp` and `/send/mcp`, everything else 404, no logs from the proxy. Muse refuses sslip.io addresses.
 - `tools/wasend/` → send-only WhatsApp gateway for Muse (Yoram), own key. Public: studio-link `/send/mcp` (→ server `/wasend/mcp`, Caddy `/wasend/*`).
-  Two tools: `whatsapp_send(chat_jid, text, idempotency_key)` and `whatsapp_send_pdf(chat_jid, filename, pdf_base64, idempotency_key, [caption])` (PDF up to 3 MB, checked for being whole, no URLs; limits shared with texts): private chats only, same key never sends twice (persisted), 5/min + 60/hour,
-  message_id only after re-reading the chat; everything else refused before GOWA; log = time, recipient hash, key, result.
+  Two tools: `whatsapp_send(chat_jid, text, idempotency_key)` and `whatsapp_send_file(chat_jid, file_type, filename, file_base64, idempotency_key, [caption])` (file_type pdf | image JPG/PNG | sticker webp without caption; up to 3 MB, checked for being whole, no URLs; limits shared with texts): private chats only, same key never sends twice (persisted), 5/min + 60/hour,
+  message_id only after re-reading the chat; images go with hd=true (GOWA default shrinks to 600px); a JPG with bytes missing in the middle is caught by the GOWA decoder, not here; everything else refused before GOWA; log = time, recipient hash, key, result.
   RECIPIENTS=self (only his own number) → `chats` (people he already has a private chat with). The server cannot see his approval; that rule is on Muse.
   `cloudshell.sh install <number>|update|live|self|off`. Tests: `python3 tools/wasend/test_send.py` (fake WhatsApp).
 - Do not build on Tom — he is going to be removed.
